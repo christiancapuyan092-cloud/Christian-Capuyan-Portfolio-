@@ -8,7 +8,7 @@ if (Test-Path $out) { Remove-Item $out -Recurse -Force }
 New-Item -ItemType Directory -Force $out | Out-Null
 
 # Site files
-$files = 'index.html', 'styles.css', 'script.js', 'projects-data.js', 'avatar.svg', 'Christian_Capuyan_Resume.pdf'
+$files = 'index.html', 'styles.css', 'script.js', 'projects-data.js', 'avatar.svg', 'Christian_Capuyan_Resume.pdf', 'robots.txt', 'sitemap.xml'
 foreach ($f in $files) {
   $src = Join-Path $root $f
   if (Test-Path $src) { Copy-Item $src $out } else { Write-Host "  missing: $f" -ForegroundColor Yellow }

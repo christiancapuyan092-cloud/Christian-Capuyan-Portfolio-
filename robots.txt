@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://christiancapuyan092.vercel.app/sitemap.xml
