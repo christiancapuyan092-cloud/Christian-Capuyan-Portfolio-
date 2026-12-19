@@ -698,3 +698,22 @@ body {
   .form__msg { text-align: center; }
   .form__end .btn { flex: 1; justify-content: center; padding-inline: 16px; }
 }
+
+/* ================= Contact buttons (no forms) ================= */
+.contact-cards { grid-template-columns: repeat(4, 1fr); max-width: 1000px; }
+.contact-card strong { word-break: break-word; }
+.cta { text-align: center; }
+.cta .section__title--sm { margin-bottom: 12px; }
+.cta p { color: var(--muted); margin-bottom: 28px; }
+.cta__btns { display: flex; justify-content: center; flex-wrap: wrap; gap: 14px; }
+.cta__btns .btn { padding: 12px 28px; }
+.cta__btns svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+@media (max-width: 1000px) { .contact-cards { grid-template-columns: repeat(2, 1fr); } }
+@media (max-width: 560px) {
+  .contact-cards { grid-template-columns: 1fr; }
+  .cta__btns .btn { flex: 1 1 100%; justify-content: center; }
+}
+.contact-card svg [fill="currentColor"] { fill: var(--orange); }
+.contact-cards { max-width: var(--max); }
+.contact-card strong { word-break: normal; overflow-wrap: anywhere; }
+.contact-card[href^="mailto"] strong { font-size: 14px; }
