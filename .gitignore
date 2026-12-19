@@ -1,0 +1,13 @@
+# The live site (Vercel) is built from the website/ folder.
+# After editing index.html / styles.css / script.js or adding projects,
+# run make-website.bat (or update-projects.bat), then Sync in VS Code.
+
+# Your original images stay on your computer; website/images has the web copies.
+images/
+
+# Not needed online
+*.zip
+*.psd
+*.ai
+Thumbs.db
+desktop.ini

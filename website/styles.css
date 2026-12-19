@@ -440,3 +440,65 @@ a.contact-card:hover { border-color: var(--orange); transform: translateY(-3px);
   *, *::before, *::after { transition: none !important; scroll-behavior: auto !important; }
   .reveal { opacity: 1; transform: none; }
 }
+
+/* ================= Gradient theme (dark + orange glow) ================= */
+body {
+  background:
+    radial-gradient(1100px 700px at 85% -10%, rgba(253, 111, 0, .16), transparent 60%),
+    radial-gradient(900px 600px at -10% 35%, rgba(255, 138, 43, .08), transparent 60%),
+    radial-gradient(1000px 700px at 110% 75%, rgba(232, 34, 45, .07), transparent 60%),
+    linear-gradient(180deg, #141414 0%, #191919 40%, #121212 100%);
+  background-attachment: fixed;
+}
+.header { background: linear-gradient(180deg, rgba(18, 18, 18, .92), rgba(25, 25, 25, .78)); }
+
+/* hero: soft orange glow behind the photo */
+.hero { position: relative; isolation: isolate; }
+.hero::before {
+  content: ""; position: absolute; z-index: -1; right: 4%; top: 6%;
+  width: min(620px, 90vw); aspect-ratio: 1; border-radius: 50%;
+  background: radial-gradient(circle, rgba(253, 111, 0, .22), rgba(253, 111, 0, .05) 45%, transparent 70%);
+  filter: blur(10px); pointer-events: none;
+}
+.hero__circle { background: radial-gradient(circle at 50% 30%, #3a2416 0%, #2a2a2a 45%, #1c1c1c 75%); box-shadow: 0 0 80px rgba(253, 111, 0, .12); }
+.hero__role {
+  background: linear-gradient(90deg, #fd6f00, #ff9a3c 55%, #ff5a1f);
+  -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
+}
+
+/* sections alternate with a subtle band */
+.section { position: relative; }
+#projects, #contact {
+  background: linear-gradient(180deg, transparent, rgba(255, 255, 255, .025) 18%, rgba(253, 111, 0, .035) 50%, rgba(255, 255, 255, .025) 82%, transparent);
+}
+.section__title {
+  background: linear-gradient(90deg, #fff 30%, #ffb27a);
+  -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
+}
+
+/* cards: dark gradient + thin glowing edge */
+.stats, .service, .project, .plan, .step, .tl, .info-card, .contact-card {
+  background: linear-gradient(145deg, #2a2a2a 0%, #222 45%, #1b1b1b 100%);
+  border: 1px solid rgba(255, 255, 255, .06);
+  transition: border-color .3s, box-shadow .3s, transform .3s;
+}
+.project:hover, .plan:hover, .step:hover, .info-card:hover, .contact-card:hover, .tl:hover {
+  border-color: rgba(253, 111, 0, .45);
+  box-shadow: 0 14px 40px rgba(0, 0, 0, .45), 0 0 0 1px rgba(253, 111, 0, .15), 0 0 30px rgba(253, 111, 0, .12);
+}
+.plan--featured {
+  background: linear-gradient(160deg, rgba(253, 111, 0, .22), #232323 40%, #1b1b1b);
+  border-color: rgba(253, 111, 0, .55);
+}
+
+/* buttons */
+.btn:not(.btn--ghost) { background: linear-gradient(135deg, #ff8a2b, #fd6f00 50%, #e8501a); border-color: transparent; }
+.btn:not(.btn--ghost):hover { background: linear-gradient(135deg, #ffa04f, #ff7a14 50%, #f05a1f); }
+
+/* footer */
+.footer {
+  background:
+    radial-gradient(700px 260px at 50% 0%, rgba(253, 111, 0, .12), transparent 70%),
+    linear-gradient(180deg, #202020, #121212);
+  border-top: 1px solid rgba(253, 111, 0, .18);
+}
