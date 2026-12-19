@@ -1,0 +1,36 @@
+# Copies ONLY the files the website needs into the "website" folder.
+# Upload that folder to GitHub / Vercel. Run make-website.bat again after any change.
+
+$root = Split-Path -Parent $MyInvocation.MyCommand.Path
+$out  = Join-Path $root 'website'
+
+if (Test-Path $out) { Remove-Item $out -Recurse -Force }
+New-Item -ItemType Directory -Force $out | Out-Null
+
+# Site files
+$files = 'index.html', 'styles.css', 'script.js', 'projects-data.js', 'avatar.svg', 'Christian_Capuyan_Resume.pdf'
+foreach ($f in $files) {
+  $src = Join-Path $root $f
+  if (Test-Path $src) { Copy-Item $src $out } else { Write-Host "  missing: $f" -ForegroundColor Yellow }
+}
+
+# Profile photo
+New-Item -ItemType Directory -Force (Join-Path $out 'images') | Out-Null
+Copy-Item (Join-Path $root 'images\profile.png') (Join-Path $out 'images\profile.png')
+
+# Small web copies of the projects (made by update-projects.bat)
+$web = Join-Path $root 'images\work\_web'
+if (Test-Path $web) {
+  $dest = Join-Path $out 'images\work\_web'
+  New-Item -ItemType Directory -Force $dest | Out-Null
+  Copy-Item (Join-Path $web '*') $dest -Recurse
+} else {
+  Write-Host "  No project images yet: run update-projects.bat first." -ForegroundColor Yellow
+}
+
+$all = Get-ChildItem $out -Recurse -File
+$big = $all | Where-Object Length -gt 25MB
+Write-Host ""
+Write-Host ("Done! website folder: {0} files, {1:n1} MB" -f $all.Count, (($all | Measure-Object Length -Sum).Sum / 1MB)) -ForegroundColor Green
+if ($big) { Write-Host "  These files are over 25 MB (GitHub web upload limit):" -ForegroundColor Yellow; $big | ForEach-Object { "   $($_.FullName)" } }
+Write-Host "Upload everything INSIDE the website folder to your GitHub repository."
