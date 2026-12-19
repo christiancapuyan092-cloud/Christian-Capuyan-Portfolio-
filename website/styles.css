@@ -684,3 +684,17 @@ body {
   .featured h3 { font-size: 22px; }
   .featured .btn { width: 100%; justify-content: center; }
 }
+
+/* ================= Forms: sending + Messenger ================= */
+.form__hp { position: absolute !important; left: -9999px; width: 1px; height: 1px; opacity: 0; }
+.form__end { flex-wrap: wrap; }
+.form__msg { flex: 1 1 100%; text-align: right; }
+.form__msg a { color: var(--orange-2); text-decoration: underline; }
+.form__msg--err { color: #ff8f8f; }
+.form__end .btn--messenger { padding: 9px 22px; gap: 8px; }
+.btn--messenger:hover { color: #3b9bff; border-color: #3b9bff; }
+.form button[disabled] { opacity: .7; cursor: wait; transform: none; }
+@media (max-width: 560px) {
+  .form__msg { text-align: center; }
+  .form__end .btn { flex: 1; justify-content: center; padding-inline: 16px; }
+}
