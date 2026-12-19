@@ -8,7 +8,7 @@ if (Test-Path $out) { Remove-Item $out -Recurse -Force }
 New-Item -ItemType Directory -Force $out | Out-Null
 
 # Site files
-$files = 'index.html', 'styles.css', 'script.js', 'projects-data.js', 'avatar.svg', 'Christian_Capuyan_Resume.pdf', 'robots.txt', 'sitemap.xml', 'manifest.webmanifest', 'sw.js'
+$files = 'index.html', 'styles.css', 'script.js', 'projects-data.js', 'avatar.svg', 'Christian_Capuyan_Resume.pdf', 'robots.txt', 'sitemap.xml', 'manifest.webmanifest', 'sw.js', 'assistant.js', 'package.json'
 foreach ($f in $files) {
   $src = Join-Path $root $f
   if (Test-Path $src) { Copy-Item $src $out } else { Write-Host "  missing: $f" -ForegroundColor Yellow }
@@ -17,6 +17,9 @@ foreach ($f in $files) {
 # Profile photo
 New-Item -ItemType Directory -Force (Join-Path $out 'images') | Out-Null
 Copy-Item (Join-Path $root 'images\profile.png') (Join-Path $out 'images\profile.png')
+
+# AI assistant server function (Vercel)
+Copy-Item (Join-Path $root 'api') $out -Recurse -Force
 
 # App icons (PWA)
 Copy-Item (Join-Path $root 'icons') $out -Recurse -Force
