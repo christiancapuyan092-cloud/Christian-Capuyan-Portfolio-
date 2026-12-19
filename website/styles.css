@@ -502,3 +502,64 @@ body {
     linear-gradient(180deg, #202020, #121212);
   border-top: 1px solid rgba(253, 111, 0, .18);
 }
+
+/* ================= Phone app look (tab bar, 2-column cards) ================= */
+.tabbar { display: none; }
+
+@media (max-width: 820px) {
+  /* header: logo + Hire Me only; the tab bar replaces the menu */
+  .header__inner { height: 64px; }
+  .nav, .nav__toggle { display: none; }
+  .header__cta { display: inline-flex; border-radius: 999px; padding: 7px 18px; }
+  html { scroll-padding-top: 70px; }
+  body { padding-bottom: calc(96px + env(safe-area-inset-bottom)); }
+
+  .tabbar {
+    display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px;
+    position: fixed; z-index: 60; left: 12px; right: 12px;
+    bottom: calc(12px + env(safe-area-inset-bottom));
+    padding: 7px; border-radius: 26px;
+    background: rgba(28, 28, 28, .82);
+    -webkit-backdrop-filter: blur(16px) saturate(1.4); backdrop-filter: blur(16px) saturate(1.4);
+    border: 1px solid rgba(255, 255, 255, .08);
+    box-shadow: 0 12px 34px rgba(0, 0, 0, .55);
+  }
+  .tabbar a {
+    display: flex; flex-direction: column; align-items: center; gap: 3px;
+    padding: 8px 0 7px; border-radius: 20px; color: #a9a9a9; font-size: 11px; font-weight: 700;
+    -webkit-tap-highlight-color: transparent; transition: background .25s, color .25s;
+  }
+  .tabbar svg { width: 23px; height: 23px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+  .tabbar a.active { color: #fff; background: rgba(255, 255, 255, .09); }
+  .tabbar a.active svg { color: var(--orange); }
+  .tabbar a:active { transform: scale(.94); }
+
+  /* filters: one swipeable row of pills */
+  .filters {
+    flex-wrap: nowrap; justify-content: flex-start; overflow-x: auto; gap: 8px;
+    margin: 0 -24px 24px; padding: 2px 24px; scrollbar-width: none;
+  }
+  .filters::-webkit-scrollbar { display: none; }
+  .filter { flex-shrink: 0; border-radius: 999px; padding: 9px 16px; border: 1px solid rgba(255,255,255,.07); }
+
+  /* project cards: 2 per row, rounded, title + category stacked */
+  .projects { grid-template-columns: repeat(2, 1fr); gap: 12px; }
+  .project { border-radius: 18px; }
+  .project:hover { transform: none; }
+  .project__img { aspect-ratio: 1; }
+  .project__info { flex-direction: column; gap: 4px; padding: 11px 12px 13px; font-size: 14px; line-height: 1.3; }
+  .project__info span:first-child {
+    font-weight: 700; color: #f2f2f2;
+    display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+  }
+  .project__info span:last-child { color: var(--orange); font-size: 12px; font-weight: 700; }
+
+  /* softer, rounder cards everywhere */
+  .plan, .step, .tl, .info-card, .contact-card, .stats { border-radius: 18px; }
+  .btn { border-radius: 999px; }
+}
+
+@media (max-width: 560px) {
+  .projects { grid-template-columns: repeat(2, 1fr); }
+  .section__title { font-size: 30px; }
+}

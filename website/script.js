@@ -15,7 +15,7 @@ document.querySelectorAll(".nav__links a").forEach((a) =>
 );
 
 // ===== Header shadow + highlight the section you are looking at =====
-const navLinks = [...document.querySelectorAll(".nav__links a, .footer__links a")];
+const navLinks = [...document.querySelectorAll(".nav__links a, .footer__links a, .tabbar a")];
 const spyIds = ["top", "about", "projects", "hire", "contact"];
 function onScroll() {
   header.classList.toggle("scrolled", window.scrollY > 10);
