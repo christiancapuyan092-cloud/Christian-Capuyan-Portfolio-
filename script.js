@@ -220,3 +220,8 @@ document.querySelectorAll(".form").forEach((form) => {
 // ===== Footer year =====
 const year = document.getElementById("year");
 if (year) year.textContent = new Date().getFullYear();
+
+// ===== PWA: register the service worker (works on https / localhost only) =====
+if ('serviceWorker' in navigator && location.protocol !== 'file:') {
+  window.addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));
+}
