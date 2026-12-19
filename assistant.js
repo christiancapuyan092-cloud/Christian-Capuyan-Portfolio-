@@ -1,64 +1,163 @@
-// ===== Floating "Ask me" assistant =====
-// Sends questions to /api/chat (AI, answers only from the portfolio).
-// If the AI is not set up or offline, it answers from the facts below.
+// ===== Floating "Ask me" assistant (free, runs in the browser) =====
+// No paid AI: it matches the question to the facts below and replies in
+// English, Bisaya or Tagalog. Edit the answers here when your info changes.
 (() => {
   const EMAIL = "christiancapuyan092@gmail.com";
   const PHONE = "0970 915 7089";
-  const total = () => (window.PROJECTS || []).length || 77;
-  const count = (cat) => (window.PROJECTS || []).filter((p) => p.cat === cat).length;
+  const P = () => window.PROJECTS || [];
+  const total = () => P().length || 77;
+  const count = (cat) => P().filter((p) => p.cat === cat).length;
 
-  // ---- Built-in answers (used when the AI is not available) ----
-  const FAQ = [
-    { k: /\b(hi|hello|hey|kumusta|kamusta|maayong|good (morning|afternoon|evening)|musta)\b/,
-      a: () => "Hi! 👋 I'm Christian's portfolio assistant. Ask me about his work, skills, services, education or how to contact him." },
-    { k: /(price|rate|cost|how much|pila|presyo|magkano|bayad|budget|fee|quote)/,
-      a: () => `Christian prices his work per project, depending on what you need. Send a request through the Hire Me form, or contact him at ${EMAIL} or ${PHONE} for a quote.` },
-    { k: /(intern|ojt|on the job|practicum)/,
-      a: () => "Yes! Christian is open to an internship (available now) with a creative, marketing, multimedia or IT team. He can help with graphic and layout design, UI design, photography and photo editing, and project planning. Use the \"Offer an Internship\" button in the Hire Me section." },
-    { k: /(email|gmail|phone|number|numero|contact|kontak|call|text|reach|message him|tawag)/,
-      a: () => `You can reach Christian at:\n• Email: ${EMAIL}\n• Phone: ${PHONE}\nOr use the Contact form at the bottom of this page.` },
-    { k: /(facebook|instagram|tiktok|social|fb\b|ig\b)/,
-      a: () => "Christian's socials:\n• Facebook: https://www.facebook.com/christian.capuyan.247922\n• Instagram: https://www.instagram.com/chann.y14/\n• TikTok: https://www.tiktok.com/@kynpangraphic5" },
-    { k: /(where|location|asa|taga|address|saan|located|based)/,
-      a: () => "Christian is based in Tangub City, Misamis Occidental, Philippines." },
-    { k: /(school|study|studying|course|education|university|college|bsis|eskwela|skwela|nag eskwela|graduate)/,
-      a: () => "Christian is taking a Bachelor of Science in Information Systems (BSIS) at the University of Northwestern Mindanao, Tangub City (2023–2027)." },
-    { k: /(award|champion|contest|achievement|won|winner|daog|leader|ambassador)/,
-      a: () => "Achievements:\n• Champion, Logo Making Contest – Linggo ng Kabataan, Ramon Magsaysay (2025)\n• Head of Creatives Team\n• School Ambassador, University of Northwestern Mindanao" },
-    { k: /(capstone|pickleball|system|ui design|app design)/,
-      a: () => "For his capstone, Christian was the UI Designer & Project Manager of the Hideout Pickleball Management Information System. He designed the screens and user flow, and led the team's planning and deadlines." },
-    { k: /(experience|work history|job|trabaho|freelanc|how long|years)/,
-      a: () => "Christian has been a Freelance Graphic Designer since September 2024 (flyers, posters, logos and T-shirt prints for businesses, events and clients) and a Layout Artist for school publications and events. He was also UI Designer & Project Manager for his capstone project." },
-    { k: /(skill|good at|expert|kahibalo|abilidad|software|tools?)/,
-      a: () => "His skills: Graphic Design, Logo Design, Layout Design, UI Design, Poster & Flyer Design, T-shirt Design, Photo Editing, Photography, Print-ready file preparation, Project Management and Client Communication." },
-    { k: /(logo)/,
-      a: () => `Yes, Christian designs logos. He has ${count("logo")} logo projects here, like the Dagan Finisher logos and SK Cluster 8 Logo, and he won a Logo Making Contest in 2025. Tap "Logo Design" in Projects to see them.` },
-    { k: /(shirt|polo|jersey|tshirt|t-shirt|uniform|sinina)/,
-      a: () => `Yes! He designs T-shirts, polo shirts and jerseys. There are ${count("tshirt")} of them in the Projects section under "T-shirts & Polo Shirts".` },
-    { k: /(layout|publication|tarpaulin|tarp|banner|program)/,
-      a: () => `Christian does school layouts, tarpaulins and event materials. See ${count("layout")} of them under "School Layouts" in Projects.` },
-    { k: /(poster|flyer|brochure)/,
-      a: () => `He designs posters, flyers and brochures. See ${count("poster")} of them under "Posters & Flyers" in Projects.` },
-    { k: /(project|portfolio|works?|sample|example|gawa|buhat|output)/,
-      a: () => `Christian has ${total()} projects on this site: ${count("tshirt")} T-shirts & polo shirts, ${count("layout")} school layouts, ${count("logo")} logos and ${count("poster")} posters & flyers. Scroll to the Projects section to see them.` },
-    { k: /(service|offer|hire|commission|order|pa ?design|can you|can he|unsa.*(buhat|himo)|what do)/,
-      a: () => "Christian offers:\n• Freelance Design – logos, posters, flyers, T-shirt prints\n• Layout & Print – publication layouts, tarpaulins, event materials\n• Internship – open to creative, marketing, multimedia or IT teams\nUse the Hire Me section to send a request." },
-    { k: /(process|how does it work|steps|revision|revise|deadline|how long.*(take|finish))/,
-      a: () => "How it works: 1) Discuss your idea, purpose and deadline. 2) He makes a first design. 3) He revises it based on your feedback. 4) You get print-ready and digital files on time." },
-    { k: /(resume|cv)/,
-      a: () => "You can download Christian's resume with the \"Download CV\" button at the top of the page." },
-    { k: /(who|about|kinsa|sino|introduce|tell me about)/,
-      a: () => "Christian Capuyan is a graphic designer from Tangub City and a BSIS student at the University of Northwestern Mindanao. He freelances on logos, posters and T-shirt prints, does school layouts, leads his school's Creatives Team, and is open to internships." },
-    { k: /(thank|salamat|thanks|ty\b)/, a: () => "You're welcome! 😊 Anything else you'd like to know about Christian?" },
+  // ---- Language: Bisaya (ceb), Tagalog (tl) or English (en) ----
+  const CEB = /\b(unsa|asa|pila|kinsa|imong|nimo|naa|wala|dili|unsaon|kanus-a|kanusa|ganahan|mahimo|pwede ba|diay|gyud|lagi|ug|sa imo|ikaw ba|nag|maayo|salamat kaayo|unya|kay)\b/;
+  const TL = /\b(ano|saan|magkano|sino|paano|kailan|ikaw|mo|ka ba|po|opo|gusto|pwede po|meron|wala po|salamat po|ba ang|niyo|nyo|kayo)\b/;
+  function lang(t) {
+    const c = (t.match(new RegExp(CEB.source, "g")) || []).length;
+    const g = (t.match(new RegExp(TL.source, "g")) || []).length;
+    if (!c && !g) return "en";
+    return c >= g ? "ceb" : "tl";
+  }
+
+  // ---- Topics: keywords + answers in 3 languages ----
+  const T = [
+    { id: "greet", w: ["hi", "hello", "hey", "kumusta", "kamusta", "musta", "maayong", "morning", "afternoon", "evening", "gandang", "~yo"],
+      en: () => "Hi! 👋 I'm Christian's assistant. Ask me about his work, services, skills or how to contact him.",
+      ceb: () => "Hi! 👋 Ako ang assistant ni Christian. Pangutana lang bahin sa iyang mga gibuhat, serbisyo, skills o unsaon pag-contact niya.",
+      tl: () => "Hi! 👋 Ako ang assistant ni Christian. Magtanong ka tungkol sa kanyang mga gawa, serbisyo, skills o kung paano siya makontak." },
+    { id: "price", w: ["price", "prices", "rate", "rates", "cost", "how much", "pila ang", "pila man", "pila imong", "pila sa", "pila ba", "pila ni", "pila tanan", "presyo", "magkano", "bayad", "budget", "fee", "quote", "quotation", "charge", "mahal", "barato"],
+      en: () => `Christian prices his work per project, depending on what you need. Send a request in the Hire Me section, or contact him at ${EMAIL} / ${PHONE} for a quote.`,
+      ceb: () => `Ang presyo ni Christian kay per project, depende sa imong kinahanglan. Pag-send og request sa Hire Me section, o i-contact siya sa ${EMAIL} / ${PHONE} para sa quote.`,
+      tl: () => `Per project ang presyo ni Christian, depende sa kailangan mo. Mag-send ng request sa Hire Me section, o kontakin siya sa ${EMAIL} / ${PHONE} para sa quote.` },
+    { id: "intern", w: ["intern", "internship", "ojt", "practicum", "trainee", "training"],
+      en: () => "Yes! Christian is open to an internship now, with a creative, marketing, multimedia or IT team. He can help with graphic and layout design, UI design, photography and photo editing, and project planning. Tap \"Offer an Internship\" in the Hire Me section.",
+      ceb: () => "Oo! Open si Christian sa internship karon, sa creative, marketing, multimedia o IT team. Makatabang siya sa graphic ug layout design, UI design, photography ug photo editing, ug project planning. I-tap ang \"Offer an Internship\" sa Hire Me section.",
+      tl: () => "Oo! Open si Christian sa internship ngayon, sa creative, marketing, multimedia o IT team. Makakatulong siya sa graphic at layout design, UI design, photography at photo editing, at project planning. I-tap ang \"Offer an Internship\" sa Hire Me section." },
+    { id: "contact", w: ["email", "gmail", "phone", "number", "numero", "contact", "kontak", "call", "~text", "reach", "tawag", "~message", "mensahe", "cellphone", "cp", "~mobile"],
+      en: () => `You can reach Christian at:\n• Email: ${EMAIL}\n• Phone: ${PHONE}\nOr use the Contact form at the bottom of this page.`,
+      ceb: () => `Ma-contact nimo si Christian sa:\n• Email: ${EMAIL}\n• Phone: ${PHONE}\nO gamita ang Contact form sa ubos niining page.`,
+      tl: () => `Makokontak mo si Christian sa:\n• Email: ${EMAIL}\n• Phone: ${PHONE}\nO gamitin ang Contact form sa ibaba ng page na ito.` },
+    { id: "social", w: ["facebook", "fb", "instagram", "ig", "tiktok", "social", "socials", "~page", "~account"],
+      en: () => "Christian's socials:\n• Facebook: https://www.facebook.com/christian.capuyan.247922\n• Instagram: https://www.instagram.com/chann.y14/\n• TikTok: https://www.tiktok.com/@kynpangraphic5",
+      ceb: () => "Mga social ni Christian:\n• Facebook: https://www.facebook.com/christian.capuyan.247922\n• Instagram: https://www.instagram.com/chann.y14/\n• TikTok: https://www.tiktok.com/@kynpangraphic5",
+      tl: () => "Mga social ni Christian:\n• Facebook: https://www.facebook.com/christian.capuyan.247922\n• Instagram: https://www.instagram.com/chann.y14/\n• TikTok: https://www.tiktok.com/@kynpangraphic5" },
+    { id: "place", w: ["~where", "location", "~asa", "taga", "address", "saan", "located", "based", "lugar", "city", "tangub"],
+      en: () => "Christian is based in Tangub City, Misamis Occidental, Philippines.",
+      ceb: () => "Taga Tangub City, Misamis Occidental si Christian.",
+      tl: () => "Taga Tangub City, Misamis Occidental si Christian." },
+    { id: "school", w: ["school", "study", "studying", "~student", "course", "education", "university", "college", "bsis", "eskwela", "skwela", "graduate", "~year", "unm", "kurso"],
+      en: () => "Christian is taking a Bachelor of Science in Information Systems (BSIS) at the University of Northwestern Mindanao, Tangub City (2023–2027).",
+      ceb: () => "Nag-eskwela si Christian og Bachelor of Science in Information Systems (BSIS) sa University of Northwestern Mindanao, Tangub City (2023–2027).",
+      tl: () => "Nag-aaral si Christian ng Bachelor of Science in Information Systems (BSIS) sa University of Northwestern Mindanao, Tangub City (2023–2027)." },
+    { id: "award", w: ["award", "awards", "champion", "contest", "achievement", "achievements", "won", "win", "winner", "daog", "nanalo", "leader", "ambassador", "creatives"],
+      en: () => "Achievements:\n• Champion, Logo Making Contest – Linggo ng Kabataan, Ramon Magsaysay (2025)\n• Head of Creatives Team\n• School Ambassador, University of Northwestern Mindanao",
+      ceb: () => "Mga nakab-ot ni Christian:\n• Champion, Logo Making Contest – Linggo ng Kabataan, Ramon Magsaysay (2025)\n• Head of Creatives Team\n• School Ambassador, University of Northwestern Mindanao",
+      tl: () => "Mga nakamit ni Christian:\n• Champion, Logo Making Contest – Linggo ng Kabataan, Ramon Magsaysay (2025)\n• Head of Creatives Team\n• School Ambassador, University of Northwestern Mindanao" },
+    { id: "capstone", w: ["capstone", "pickleball", "hideout", "~system", "mis", "thesis"],
+      en: () => "For his capstone, Christian was the UI Designer & Project Manager of the Hideout Pickleball Management Information System. He designed the screens and user flow, and led the team's planning and deadlines.",
+      ceb: () => "Sa iyang capstone, si Christian ang UI Designer ug Project Manager sa Hideout Pickleball Management Information System. Siya ang nag-design sa screens ug user flow, ug nangulo sa planning ug deadlines sa team.",
+      tl: () => "Sa kanyang capstone, si Christian ang UI Designer at Project Manager ng Hideout Pickleball Management Information System. Siya ang nag-design ng screens at user flow, at namuno sa planning at deadlines ng team." },
+    { id: "exp", w: ["experience", "experiences", "~work", "job", "trabaho", "freelance", "freelancer", "freelancing", "~long", "~years", "kanus-a", "kailan", "~since", "started"],
+      en: () => "Christian has been a Freelance Graphic Designer since September 2024 (flyers, posters, logos and T-shirt prints for businesses, events and clients) and a Layout Artist for school publications and events. He was also UI Designer & Project Manager for his capstone.",
+      ceb: () => "Freelance Graphic Designer si Christian sukad Septyembre 2024 (flyers, posters, logos ug T-shirt prints para sa negosyo, events ug clients) ug Layout Artist sa school publications ug events. UI Designer ug Project Manager pud siya sa iyang capstone.",
+      tl: () => "Freelance Graphic Designer si Christian mula Setyembre 2024 (flyers, posters, logos at T-shirt prints para sa negosyo, events at clients) at Layout Artist sa school publications at events. UI Designer at Project Manager din siya sa kanyang capstone." },
+    { id: "skills", w: ["skill", "skills", "~good", "expert", "kahibalo", "~kaya", "abilidad", "galing", "talent", "software", "tools", "~app", "photoshop", "canva", "illustrator"],
+      en: () => "His skills: Graphic Design, Logo Design, Layout Design, UI Design, Poster & Flyer Design, T-shirt Design, Photo Editing, Photography, Print-ready file preparation, Project Management and Client Communication.",
+      ceb: () => "Iyang mga skills: Graphic Design, Logo Design, Layout Design, UI Design, Poster ug Flyer Design, T-shirt Design, Photo Editing, Photography, Print-ready files, Project Management ug Client Communication.",
+      tl: () => "Mga skills niya: Graphic Design, Logo Design, Layout Design, UI Design, Poster at Flyer Design, T-shirt Design, Photo Editing, Photography, Print-ready files, Project Management at Client Communication." },
+    { id: "logo", w: ["logo", "logos", "branding", "brand"],
+      en: () => `Yes, Christian designs logos. He has ${count("logo")} logo projects here, like the Dagan Finisher logos and SK Cluster 8 Logo, and he won a Logo Making Contest in 2025. Tap "Logo Design" in Projects to see them.`,
+      ceb: () => `Oo, nag-design si Christian og logo. Naa siyay ${count("logo")} ka logo diri, sama sa Dagan Finisher logos ug SK Cluster 8 Logo, ug champion siya sa Logo Making Contest 2025. I-tap ang "Logo Design" sa Projects.`,
+      tl: () => `Oo, gumagawa si Christian ng logo. May ${count("logo")} na logo projects dito, tulad ng Dagan Finisher logos at SK Cluster 8 Logo, at nanalo siya sa Logo Making Contest 2025. I-tap ang "Logo Design" sa Projects.` },
+    { id: "shirt", w: ["shirt", "shirts", "tshirt", "t-shirt", "polo", "jersey", "jerseys", "uniform", "sinina", "damit", "sublimation"],
+      en: () => `Yes! He designs T-shirts, polo shirts and jerseys. There are ${count("tshirt")} of them in Projects under "T-shirts & Polo Shirts".`,
+      ceb: () => `Oo! Nag-design siya og T-shirts, polo shirts ug jerseys. Naa'y ${count("tshirt")} ka designs sa Projects ubos sa "T-shirts & Polo Shirts".`,
+      tl: () => `Oo! Gumagawa siya ng T-shirts, polo shirts at jerseys. May ${count("tshirt")} na designs sa Projects sa ilalim ng "T-shirts & Polo Shirts".` },
+    { id: "layout", w: ["layout", "layouts", "publication", "tarpaulin", "tarp", "banner", "banners", "~program", "certificate", "invitation"],
+      en: () => `Christian does school layouts, tarpaulins and event materials. See ${count("layout")} of them under "School Layouts" in Projects.`,
+      ceb: () => `Nagbuhat si Christian og school layouts, tarpaulins ug event materials. Tan-awa ang ${count("layout")} ka layouts sa "School Layouts" sa Projects.`,
+      tl: () => `Gumagawa si Christian ng school layouts, tarpaulins at event materials. Tingnan ang ${count("layout")} na layouts sa "School Layouts" sa Projects.` },
+    { id: "poster", w: ["poster", "posters", "flyer", "flyers", "brochure", "pubmat", "pubmats"],
+      en: () => `He designs posters, flyers and brochures. See ${count("poster")} of them under "Posters & Flyers" in Projects.`,
+      ceb: () => `Nag-design siya og posters, flyers ug brochures. Tan-awa ang ${count("poster")} ka designs sa "Posters & Flyers" sa Projects.`,
+      tl: () => `Gumagawa siya ng posters, flyers at brochures. Tingnan ang ${count("poster")} na designs sa "Posters & Flyers" sa Projects.` },
+    { id: "projects", w: ["how many", "pila ka", "ilan", "project", "projects", "portfolio", "~works", "sample", "samples", "example", "examples", "gawa", "buhat", "gibuhat", "~output", "outputs", "~design", "~designs"],
+      en: () => `Christian has ${total()} projects on this site: ${count("tshirt")} T-shirts & polo shirts, ${count("layout")} school layouts, ${count("logo")} logos and ${count("poster")} posters & flyers. Scroll to Projects to see them.`,
+      ceb: () => `Naa'y ${total()} ka projects si Christian diri: ${count("tshirt")} T-shirts ug polo shirts, ${count("layout")} school layouts, ${count("logo")} logos ug ${count("poster")} posters ug flyers. Adto sa Projects para makita.`,
+      tl: () => `May ${total()} na projects si Christian dito: ${count("tshirt")} T-shirts at polo shirts, ${count("layout")} school layouts, ${count("logo")} logos at ${count("poster")} posters at flyers. Pumunta sa Projects para makita.` },
+    { id: "services", w: ["service", "services", "offer", "offers", "hire", "commission", "order", "serbisyo", "avail", "~available", "magpa", "pagawa", "padesign", "pa-design", "~tabang", "~help"],
+      en: () => "Christian offers:\n• Freelance Design – logos, posters, flyers, T-shirt prints\n• Layout & Print – publication layouts, tarpaulins, event materials\n• Internship – open to creative, marketing, multimedia or IT teams\nUse the Hire Me section to send a request.",
+      ceb: () => "Mga serbisyo ni Christian:\n• Freelance Design – logos, posters, flyers, T-shirt prints\n• Layout & Print – publication layouts, tarpaulins, event materials\n• Internship – open sa creative, marketing, multimedia o IT teams\nGamita ang Hire Me section para mag-request.",
+      tl: () => "Mga serbisyo ni Christian:\n• Freelance Design – logos, posters, flyers, T-shirt prints\n• Layout & Print – publication layouts, tarpaulins, event materials\n• Internship – open sa creative, marketing, multimedia o IT teams\nGamitin ang Hire Me section para mag-request." },
+    { id: "process", w: ["process", "steps", "step", "revision", "revisions", "revise", "~edit", "deadline", "rush", "~fast", "dali", "tagal", "dugay", "~file", "~files", "~unsaon", "~paano"],
+      en: () => "How it works: 1) Discuss your idea, purpose and deadline. 2) He makes a first design. 3) He revises it based on your feedback. 4) You get print-ready and digital files on time.",
+      ceb: () => "Proseso: 1) Istoryahan ang imong idea, purpose ug deadline. 2) Himuon niya ang first design. 3) I-revise base sa imong feedback. 4) Madawat nimo ang print-ready ug digital files sa saktong oras.",
+      tl: () => "Proseso: 1) Pag-usapan ang idea, purpose at deadline mo. 2) Gagawa siya ng first design. 3) Ire-revise base sa feedback mo. 4) Matatanggap mo ang print-ready at digital files sa tamang oras." },
+    { id: "cv", w: ["resume", "cv", "biodata"],
+      en: () => "You can download Christian's resume with the \"Download CV\" button at the top of the page.",
+      ceb: () => "Ma-download nimo ang resume ni Christian gamit ang \"Download CV\" button sa taas sa page.",
+      tl: () => "Mada-download mo ang resume ni Christian gamit ang \"Download CV\" button sa itaas ng page." },
+    { id: "who", w: ["who", "~about", "kinsa", "sino", "introduce", "yourself", "~christian", "~name", "ngalan", "pangalan"],
+      en: () => "Christian Capuyan is a graphic designer from Tangub City and a BSIS student at the University of Northwestern Mindanao. He freelances on logos, posters and T-shirt prints, does school layouts, leads his school's Creatives Team, and is open to internships.",
+      ceb: () => "Si Christian Capuyan kay graphic designer taga Tangub City ug BSIS student sa University of Northwestern Mindanao. Nag-freelance siya sa logos, posters ug T-shirt prints, nagbuhat og school layouts, nangulo sa Creatives Team sa iyang school, ug open sa internship.",
+      tl: () => "Si Christian Capuyan ay graphic designer mula Tangub City at BSIS student sa University of Northwestern Mindanao. Nagfi-freelance siya sa logos, posters at T-shirt prints, gumagawa ng school layouts, namumuno sa Creatives Team ng school niya, at open sa internship." },
+    { id: "thanks", w: ["thank", "thanks", "salamat", "ty", "thankyou", "~okay", "~ok", "~nice", "ayos", "~sige"],
+      en: () => "You're welcome! 😊 Anything else you'd like to know about Christian?",
+      ceb: () => "Walay sapayan! 😊 Naa pa kay gusto mahibal-an bahin ni Christian?",
+      tl: () => "Walang anuman! 😊 May iba ka pa bang gustong malaman tungkol kay Christian?" },
   ];
-  function localAnswer(q) {
+  const UNKNOWN = {
+    en: `Sorry, I can only answer questions about Christian and his portfolio. Try asking about his services, projects, skills or contact details, or message him at ${EMAIL}.`,
+    ceb: `Pasensya, mga pangutana lang bahin ni Christian ug iyang portfolio ang akong matubag. Pangutana bahin sa iyang serbisyo, projects, skills o contact, o i-message siya sa ${EMAIL}.`,
+    tl: `Pasensya, mga tanong lang tungkol kay Christian at sa portfolio niya ang masasagot ko. Magtanong tungkol sa serbisyo, projects, skills o contact niya, o i-message siya sa ${EMAIL}.`,
+  };
+
+  // ---- Matching: words + small typos, can answer up to 2 topics ----
+  function near(a, b) {           // true if a and b differ by at most 1 letter
+    if (Math.abs(a.length - b.length) > 1) return false;
+    let i = 0, j = 0, d = 0;
+    while (i < a.length && j < b.length) {
+      if (a[i] === b[j]) { i++; j++; continue; }
+      if (++d > 1) return false;
+      if (a.length > b.length) i++; else if (b.length > a.length) j++; else { i++; j++; }
+    }
+    return d + (a.length - i) + (b.length - j) <= 1;
+  }
+  // each word counts once (its best keyword); "~word" = common word, counts less
+  function score(words, topic) {
+    const line = " " + words.join(" ") + " ";
+    let s = 0;
+    for (const raw of topic.w) {
+      const k = raw.replace("~", "");
+      if (k.includes(" ")) { if (line.includes(" " + k + " ")) s += 3; }
+    }
+    for (const w of words) {
+      let best = 0;
+      for (const raw of topic.w) {
+        const weak = raw[0] === "~", k = weak ? raw.slice(1) : raw;
+        if (k.includes(" ")) continue;
+        let v = 0;
+        if (w === k) v = weak ? 1 : 2;
+        else if (!weak && k.length >= 4 && w.length >= 4 && (w.startsWith(k) || near(w, k))) v = 1;
+        if (v > best) best = v;
+      }
+      s += best;
+    }
+    return s;
+  }
+  function answer(q) {
     const t = q.toLowerCase();
-    for (const f of FAQ) if (f.k.test(t)) return f.a();
-    return `I can only answer questions about Christian and his portfolio. Try asking about his services, projects, skills or contact details, or message him at ${EMAIL}.`;
+    const L = lang(t);
+    const words = t.replace(/[^\p{L}\p{N}\s-]/gu, " ").split(/\s+/).filter(Boolean);
+    const ranked = T.map((x) => ({ x, s: score(words, x) })).filter((r) => r.s > 0).sort((a, b) => b.s - a.s);
+    if (!ranked.length) return UNKNOWN[L];
+    let picks = ranked.slice(0, 2).filter((r, i) => i === 0 || r.s >= 2);
+    // greetings/thanks only alone; skip them when a real question is also asked
+    if (picks.length > 1) picks = picks.filter((r) => !["greet", "thanks"].includes(r.x.id));
+    return picks.map((r) => r.x[L]()).join("\n\n");
   }
 
   // ---- UI ----
-  const SUGGEST = ["What services do you offer?", "Are you open to internship?", "How can I contact you?", "How much is a logo?"];
+  const SUGGEST = ["What services do you offer?", "Open ka sa internship?", "How can I contact you?", "Pila ang logo?"];
   const root = document.createElement("div");
   root.className = "chat";
   root.innerHTML = `
@@ -116,22 +215,8 @@
     });
   }
 
-  async function getReply(q) {
-    if (location.protocol === "file:") return localAnswer(q);
-    try {
-      const ctrl = new AbortController();
-      const timer = setTimeout(() => ctrl.abort(), 30000);
-      const r = await fetch("/api/chat", {
-        method: "POST", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ messages: history }), signal: ctrl.signal,
-      });
-      clearTimeout(timer);
-      if (!r.ok) return localAnswer(q);
-      const data = await r.json();
-      return data.reply || localAnswer(q);
-    } catch {
-      return localAnswer(q);
-    }
+  function getReply(q) {
+    return new Promise((r) => setTimeout(() => r(answer(q)), 450 + Math.random() * 350));
   }
 
   async function ask(q) {
