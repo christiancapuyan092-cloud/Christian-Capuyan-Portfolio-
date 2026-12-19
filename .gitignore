@@ -3,7 +3,7 @@
 # run make-website.bat (or update-projects.bat), then Sync in VS Code.
 
 # Your original images stay on your computer; website/images has the web copies.
-images/
+/images/
 
 # Not needed online
 *.zip
