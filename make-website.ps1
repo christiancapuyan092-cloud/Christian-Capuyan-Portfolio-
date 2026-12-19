@@ -18,6 +18,9 @@ foreach ($f in $files) {
 New-Item -ItemType Directory -Force (Join-Path $out 'images') | Out-Null
 Copy-Item (Join-Path $root 'images\profile.png') (Join-Path $out 'images\profile.png')
 
+# Featured project screenshots
+Copy-Item (Join-Path $root 'featured') $out -Recurse -Force
+
 # App icons (PWA)
 Copy-Item (Join-Path $root 'icons') $out -Recurse -Force
 
