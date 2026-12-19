@@ -225,3 +225,13 @@ if (year) year.textContent = new Date().getFullYear();
 if ('serviceWorker' in navigator && location.protocol !== 'file:') {
   window.addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));
 }
+
+// ===== Logo / Home: scroll back to the very top =====
+// (#top is the sticky header, so the browser would not move on its own)
+document.querySelectorAll('a[href="#top"]').forEach(a => {
+  a.addEventListener("click", (e) => {
+    e.preventDefault();
+    window.scrollTo({ top: 0, behavior: "smooth" });
+    history.replaceState(null, "", location.pathname);
+  });
+});
