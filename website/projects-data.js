@@ -5,7 +5,7 @@ window.PROJECTS = [
         "full":  "images/work/ui/Hideout Pickleball MIS.jpg",
         "title":  "Hideout Pickleball MIS",
         "cat":  "ui",
-        "label":  "UI Design"
+        "label":  "System"
     },
     {
         "src":  "images/work/_web/layout/IGENS Banners.jpg",

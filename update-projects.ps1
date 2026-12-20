@@ -16,10 +16,10 @@ $cats = [ordered]@{
   'poster' = 'Posters & Flyers'
   'tshirt' = 'T-shirts & Polo Shirts'
   'layout' = 'School Layouts'
-  'ui'     = 'UI Design'
+  'ui'     = 'System'
 }
 # title used for files named only with a number, e.g. "3.png" -> "School Layout 3"
-$single = @{ logo = 'Logo'; poster = 'Poster'; tshirt = 'Shirt Design'; layout = 'School Layout'; ui = 'UI Design' }
+$single = @{ logo = 'Logo'; poster = 'Poster'; tshirt = 'Shirt Design'; layout = 'School Layout'; ui = 'System' }
 
 $exts    = '.jpg', '.jpeg', '.png', '.webp', '.gif', '.bmp'
 $skipDuplicates = $false   # set to $true to show identical files only once
