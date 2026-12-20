@@ -203,3 +203,46 @@ document.querySelectorAll('a[href="#top"]').forEach(a => {
     history.replaceState(null, "", location.pathname);
   });
 });
+
+/* ================= Color palette picker ================= */
+(() => {
+  const PALETTES = [
+    { id: "orange",  name: "Sunset Orange", c: "#fd6f00", c2: "#ff8a2b" },
+    { id: "ocean",   name: "Ocean Blue",    c: "#2b7fff", c2: "#5aa2ff" },
+    { id: "emerald", name: "Emerald Green", c: "#0ea371", c2: "#2fc48d" },
+    { id: "purple",  name: "Royal Purple",  c: "#8b5cf6", c2: "#a78bfa" },
+    { id: "rose",    name: "Rose Pink",     c: "#f43f5e", c2: "#fb7185" },
+    { id: "teal",    name: "Calm Teal",     c: "#0891b2", c2: "#22b8d6" },
+  ];
+  const DEFAULT = "orange"; // the palette new visitors see first
+
+  const box = document.querySelector(".palette");
+  if (!box) return;
+  const btn = box.querySelector(".palette__btn");
+  const menu = box.querySelector(".palette__menu");
+  const root = document.documentElement;
+
+  menu.innerHTML = '<p class="palette__title">Color palette</p>' + PALETTES.map((p) =>
+    `<button class="palette__opt" type="button" role="menuitemradio" data-id="${p.id}" style="--sw:${p.c};--sw2:${p.c2}">
+       <span class="palette__sw"></span>${p.name}</button>`).join("");
+
+  const apply = (id) => {
+    if (id === DEFAULT) delete root.dataset.palette; else root.dataset.palette = id;
+    menu.querySelectorAll(".palette__opt").forEach((o) => o.setAttribute("aria-checked", String(o.dataset.id === id)));
+  };
+  let saved = null;
+  try { saved = localStorage.getItem("palette"); } catch (e) {}
+  apply(PALETTES.some((p) => p.id === saved) ? saved : DEFAULT);
+
+  const setOpen = (open) => { box.classList.toggle("open", open); btn.setAttribute("aria-expanded", String(open)); };
+  btn.addEventListener("click", (e) => { e.stopPropagation(); setOpen(!box.classList.contains("open")); });
+  menu.addEventListener("click", (e) => {
+    const opt = e.target.closest(".palette__opt");
+    if (!opt) return;
+    apply(opt.dataset.id);
+    try { localStorage.setItem("palette", opt.dataset.id); } catch (e) {}
+    setOpen(false);
+  });
+  document.addEventListener("click", (e) => { if (!box.contains(e.target)) setOpen(false); });
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape") setOpen(false); });
+})();
