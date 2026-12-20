@@ -286,7 +286,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .form__msg { font-size: 14px; color: var(--orange); }
 
 /* ================= Footer ================= */
-.footer { background: #262626; padding: 60px 0 0; text-align: center; margin-top: 40px; }
+.footer { background: var(--card); padding: 60px 0 0; text-align: center; margin-top: 40px; }
 .footer .logo { font-size: 26px; }
 .footer__links { display: flex; justify-content: center; flex-wrap: wrap; gap: 40px; list-style: none; margin-top: 30px; }
 .footer__links a { color: #c9c9c9; font-size: 15px; transition: color .2s; }
@@ -468,7 +468,7 @@ a.contact-card:hover { border-color: var(--orange); transform: translateY(-3px);
   .nav__hire { display: list-item; }
   .nav__hire a { color: var(--orange) !important; font-weight: 700; }
   .nav {
-    position: absolute; top: 76px; left: 0; right: 0; background: #1f1f1f;
+    position: absolute; top: 76px; left: 0; right: 0; background: var(--bg-2);
     max-height: 0; overflow: hidden; transition: max-height .35s ease;
   }
   .header.open .nav { max-height: 400px; box-shadow: 0 12px 24px rgba(0,0,0,.4); }
@@ -507,7 +507,7 @@ a.contact-card:hover { border-color: var(--orange); transform: translateY(-3px);
   .reveal { opacity: 1; transform: none; }
 }
 
-/* ================= Gradient theme (dark + orange glow) ================= */
+/* ================= Gradient theme (dark, tinted by the palette, with glows) ================= */
 body {
   background:
     radial-gradient(1100px 700px at 85% -10%, rgba(var(--accent-rgb), .16), transparent 60%),
@@ -518,6 +518,34 @@ body {
 }
 .header { background: linear-gradient(180deg, rgba(18, 18, 18, .92), rgba(25, 25, 25, .78)); }
 
+/* Browsers that can mix colors get a background tinted with the palette color,
+   like a deep navy for Ocean Blue: darker at the edges, lighter in the middle. */
+@supports (color: color-mix(in srgb, red 50%, blue)) {
+  :root {
+    --bg: color-mix(in srgb, var(--orange) 7%, #101010);
+    --bg-2: color-mix(in srgb, var(--orange) 9%, #141414);
+    --card: color-mix(in srgb, var(--orange) 11%, #191919);
+    --line: color-mix(in srgb, var(--orange) 20%, #2a2a2a);
+  }
+  body {
+    background:
+      radial-gradient(1100px 760px at 80% -5%, rgba(var(--accent-rgb), .22), transparent 62%),
+      radial-gradient(900px 640px at -10% 40%, rgba(var(--accent-2-rgb), .12), transparent 60%),
+      radial-gradient(1000px 700px at 110% 80%, rgba(var(--accent-3-rgb), .10), transparent 60%),
+      linear-gradient(160deg,
+        color-mix(in srgb, var(--orange) 6%, #0b0b0b) 0%,
+        color-mix(in srgb, var(--orange) 17%, #0f0f0f) 45%,
+        color-mix(in srgb, var(--orange) 7%, #0b0b0b) 100%);
+    background-attachment: fixed;
+  }
+  .header {
+    background: linear-gradient(180deg,
+      color-mix(in srgb, var(--bg) 94%, transparent),
+      color-mix(in srgb, var(--bg) 80%, transparent));
+  }
+  .palette__menu { background: color-mix(in srgb, var(--card) 96%, transparent); }
+}
+
 /* hero: soft orange glow behind the photo */
 .hero { position: relative; isolation: isolate; }
 .hero::before {
@@ -526,7 +554,7 @@ body {
   background: radial-gradient(circle, rgba(var(--accent-rgb), .22), rgba(var(--accent-rgb), .05) 45%, transparent 70%);
   filter: blur(10px); pointer-events: none;
 }
-.hero__circle { background: radial-gradient(circle at 50% 30%, var(--glow) 0%, #2a2a2a 45%, #1c1c1c 75%); box-shadow: 0 0 80px rgba(var(--accent-rgb), .12); }
+.hero__circle { background: radial-gradient(circle at 50% 30%, var(--glow) 0%, var(--card) 45%, var(--bg) 75%); box-shadow: 0 0 80px rgba(var(--accent-rgb), .12); }
 .hero__role {
   background: linear-gradient(90deg, var(--orange), var(--orange-2) 55%, var(--orange-3));
   -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
@@ -783,3 +811,19 @@ body {
 .contact-cards { max-width: var(--max); }
 .contact-card strong { word-break: normal; overflow-wrap: anywhere; }
 .contact-card[href^="mailto"] strong { font-size: 14px; }
+
+/* Cards and skill rings tinted to match the palette (glass look over the gradient) */
+@supports (color: color-mix(in srgb, red 50%, blue)) {
+  .stats, .service, .project, .plan, .step, .tl, .info-card, .contact-card {
+    background: linear-gradient(145deg,
+      color-mix(in srgb, var(--orange) 13%, #222) 0%,
+      color-mix(in srgb, var(--orange) 9%, #1a1a1a) 50%,
+      color-mix(in srgb, var(--orange) 6%, #141414) 100%);
+    border-color: rgba(255, 255, 255, .08);
+  }
+  .ring { background: conic-gradient(var(--orange) calc(var(--p) * 1%), color-mix(in srgb, var(--orange) 22%, #2c2c2c) 0); }
+  .featured {
+    background: linear-gradient(145deg, rgba(var(--accent-rgb), .14),
+      color-mix(in srgb, var(--orange) 11%, #1e1e1e) 35%, color-mix(in srgb, var(--orange) 6%, #141414));
+  }
+}
