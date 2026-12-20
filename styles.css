@@ -518,16 +518,17 @@ body {
 }
 .header { background: linear-gradient(180deg, rgba(18, 18, 18, .92), rgba(25, 25, 25, .78)); }
 
-/* Browsers that can mix colors get a background tinted with the palette color,
+/* Sunset Orange keeps the original black background with the orange glow.
+   Other palettes (in browsers that can mix colors) get a background tinted with their color,
    like a deep navy for Ocean Blue: darker at the edges, lighter in the middle. */
 @supports (color: color-mix(in srgb, red 50%, blue)) {
-  :root {
+  html[data-palette]:not([data-palette="orange"]) {
     --bg: color-mix(in srgb, var(--orange) 7%, #101010);
     --bg-2: color-mix(in srgb, var(--orange) 9%, #141414);
     --card: color-mix(in srgb, var(--orange) 11%, #191919);
     --line: color-mix(in srgb, var(--orange) 20%, #2a2a2a);
   }
-  body {
+  html[data-palette]:not([data-palette="orange"]) body {
     background:
       radial-gradient(1100px 760px at 80% -5%, rgba(var(--accent-rgb), .22), transparent 62%),
       radial-gradient(900px 640px at -10% 40%, rgba(var(--accent-2-rgb), .12), transparent 60%),
@@ -538,12 +539,12 @@ body {
         color-mix(in srgb, var(--orange) 7%, #0b0b0b) 100%);
     background-attachment: fixed;
   }
-  .header {
+  html[data-palette]:not([data-palette="orange"]) .header {
     background: linear-gradient(180deg,
       color-mix(in srgb, var(--bg) 94%, transparent),
       color-mix(in srgb, var(--bg) 80%, transparent));
   }
-  .palette__menu { background: color-mix(in srgb, var(--card) 96%, transparent); }
+  html[data-palette]:not([data-palette="orange"]) .palette__menu { background: color-mix(in srgb, var(--card) 96%, transparent); }
 }
 
 /* hero: soft orange glow behind the photo */
@@ -814,15 +815,15 @@ body {
 
 /* Cards and skill rings tinted to match the palette (glass look over the gradient) */
 @supports (color: color-mix(in srgb, red 50%, blue)) {
-  .stats, .service, .project, .plan, .step, .tl, .info-card, .contact-card {
+  html[data-palette]:not([data-palette="orange"]) .stats, html[data-palette]:not([data-palette="orange"]) .service, html[data-palette]:not([data-palette="orange"]) .project, html[data-palette]:not([data-palette="orange"]) .plan, html[data-palette]:not([data-palette="orange"]) .step, html[data-palette]:not([data-palette="orange"]) .tl, html[data-palette]:not([data-palette="orange"]) .info-card, html[data-palette]:not([data-palette="orange"]) .contact-card {
     background: linear-gradient(145deg,
       color-mix(in srgb, var(--orange) 13%, #222) 0%,
       color-mix(in srgb, var(--orange) 9%, #1a1a1a) 50%,
       color-mix(in srgb, var(--orange) 6%, #141414) 100%);
     border-color: rgba(255, 255, 255, .08);
   }
-  .ring { background: conic-gradient(var(--orange) calc(var(--p) * 1%), color-mix(in srgb, var(--orange) 22%, #2c2c2c) 0); }
-  .featured {
+  html[data-palette]:not([data-palette="orange"]) .ring { background: conic-gradient(var(--orange) calc(var(--p) * 1%), color-mix(in srgb, var(--orange) 22%, #2c2c2c) 0); }
+  html[data-palette]:not([data-palette="orange"]) .featured {
     background: linear-gradient(145deg, rgba(var(--accent-rgb), .14),
       color-mix(in srgb, var(--orange) 11%, #1e1e1e) 35%, color-mix(in srgb, var(--orange) 6%, #141414));
   }
