@@ -16,7 +16,7 @@ document.querySelectorAll(".nav__links a").forEach((a) =>
 
 // ===== Header shadow + highlight the section you are looking at =====
 const navLinks = [...document.querySelectorAll(".nav__links a, .footer__links a, .tabbar a")];
-const spyIds = ["top", "projects", "about", "hire", "contact"];
+const spyIds = ["top", "about", "projects", "hire", "contact"];
 function onScroll() {
   header.classList.toggle("scrolled", window.scrollY > 10);
   let current = "top";
@@ -33,7 +33,7 @@ window.addEventListener("scroll", onScroll, { passive: true });
 window.addEventListener("resize", onScroll);
 onScroll();
 
-// ===== Count-up animation =====
+// ===== Count-up / ring animations =====
 const ease = (t) => 1 - Math.pow(1 - t, 3);
 function animate(duration, step) {
   const start = performance.now();
@@ -58,6 +58,15 @@ const io = new IntersectionObserver(
         animate(1200, (k) => (n.textContent = Math.round(target * k)));
       });
 
+      if (el.dataset.percent) {
+        const ring = el.querySelector(".ring");
+        const label = el.querySelector("strong");
+        animate(1400, (k) => {
+          const v = +el.dataset.percent * k;
+          ring.style.setProperty("--p", v);
+          label.textContent = Math.round(v) + "%";
+        });
+      }
       io.unobserve(el);
     }),
   { threshold: 0.2 }
@@ -181,17 +190,6 @@ if (grid) {
     e.preventDefault();
     open(e.target);
   });
-  // The designs around the hero photo open the same viewer
-  document.querySelectorAll(".piece[data-project]").forEach((piece) => {
-    const card = cards.find((c) => data[c.dataset.i]?.title === piece.dataset.project);
-    if (!card) return void (piece.disabled = true); // renamed or removed project: just a picture
-    piece.addEventListener("click", () => {
-      filters[0].click(); // "All", so the project is in the viewer's list
-      while (card.classList.contains("hide") && !moreBtn.hidden) moreBtn.click();
-      open(card);
-      opener = piece;
-    });
-  });
   box.querySelector(".lightbox__close").addEventListener("click", close);
   box.querySelector(".lightbox__prev").addEventListener("click", () => showAt(idx - 1));
   box.querySelector(".lightbox__next").addEventListener("click", () => showAt(idx + 1));
@@ -207,16 +205,6 @@ if (grid) {
       e.preventDefault();
       btns[(i + (e.shiftKey ? -1 : 1) + btns.length) % btns.length].focus();
     }
-  });
-}
-
-// ===== Hero designs drift slightly with the mouse =====
-const stage = document.querySelector(".hero__stage");
-if (stage && matchMedia("(hover: hover) and (prefers-reduced-motion: no-preference)").matches) {
-  const pieces = [...stage.querySelectorAll(".piece")];
-  document.querySelector(".hero").addEventListener("pointermove", (e) => {
-    const x = e.clientX / innerWidth - 0.5, y = e.clientY / innerHeight - 0.5;
-    pieces.forEach((p) => p.style.setProperty("translate", `${(-x * p.dataset.depth).toFixed(1)}px ${(-y * p.dataset.depth).toFixed(1)}px`));
   });
 }
 
