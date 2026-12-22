@@ -13,7 +13,10 @@
   <meta property="og:title" content="Christian Capuyan | Graphic Designer" />
   <meta property="og:description" content="Portfolio of Christian Capuyan, a freelance graphic designer, layout artist and UI designer from Tangub City, Philippines." />
   <meta property="og:url" content="https://christiancapuyan092.vercel.app/" />
-  <meta property="og:image" content="https://christiancapuyan092.vercel.app/images/profile.png" />
+  <meta property="og:image" content="https://christiancapuyan092.vercel.app/featured/share-banner.jpg" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="Christian Capuyan, Graphic Designer, with samples of his work" />
   <meta name="twitter:card" content="summary_large_image" />
   <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png" />
   <link rel="manifest" href="manifest.webmanifest" />
@@ -246,7 +249,7 @@
           </div>
         </article>
 
-        <div class="filters" role="tablist">
+        <div class="filters" role="group" aria-label="Filter projects">
           <button class="filter active" data-filter="all">All</button>
           <button class="filter" data-filter="logo">Logo Design</button>
           <button class="filter" data-filter="poster">Posters &amp; Flyers</button>
@@ -257,7 +260,8 @@
 
         <!-- Projects are loaded automatically from projects-data.js.
              To add projects: put images in images/work/<category>/ and
-             double-click update-projects.bat. The cards below are only
+             double-click update-projects.bat. Titles, groups and order
+             are in projects-meta.js. The cards below are only
              placeholders shown while there are no images yet. -->
         <div class="projects">
           <article class="project" data-cat="logo"><div class="project__img mock mock--a"></div><div class="project__info"><span>Linggo ng Kabataan Logo <em class="badge-win">Champion</em></span><span>Logo Design</span></div></article>
@@ -406,6 +410,7 @@
   </nav>
 
   <script src="projects-data.js"></script>
+  <script src="projects-meta.js"></script>
   <script src="script.js"></script>
   <script src="assistant.js"></script>
 </body>

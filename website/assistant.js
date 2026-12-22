@@ -5,11 +5,11 @@
   const EMAIL = "christiancapuyan092@gmail.com";
   const PHONE = "0970 915 7089";
   const P = () => window.PROJECTS || [];
-  const total = () => P().length || 77;
+  const total = () => P().length || 36;
   const count = (cat) => P().filter((p) => p.cat === cat).length;
 
   // ---- Language: Bisaya (ceb), Tagalog (tl) or English (en) ----
-  const CEB = /\b(unsa|asa|pila|kinsa|imong|nimo|naa|wala|dili|unsaon|kanus-a|kanusa|ganahan|mahimo|pwede ba|diay|gyud|lagi|ug|sa imo|ikaw ba|nag|maayo|salamat kaayo|unya|kay)\b/;
+  const CEB = /\b(unsa|asa|pila|kinsa|imong|nimo|naa|wala|dili|unsaon|kanus-a|kanusa|ganahan|mahimo|pwede ba|diay|gyud|lagi|ug|sa imo|ka sa|ikaw ba|nag|maayo|salamat kaayo|unya|kay)\b/;
   const TL = /\b(ano|saan|magkano|sino|paano|kailan|ikaw|mo|ka ba|po|opo|gusto|pwede po|meron|wala po|salamat po|ba ang|niyo|nyo|kayo)\b/;
   function lang(t) {
     const c = (t.match(new RegExp(CEB.source, "g")) || []).length;
@@ -150,6 +150,12 @@
     const words = t.replace(/[^\p{L}\p{N}\s-]/gu, " ").split(/\s+/).filter(Boolean);
     const ranked = T.map((x) => ({ x, s: score(words, x) })).filter((r) => r.s > 0).sort((a, b) => b.s - a.s);
     if (!ranked.length) return UNKNOWN[L];
+    // "Pila ang logo?" can mean "how many" or "how much": answer the number first, then the price.
+    // "Pila ka logo?" only means "how many".
+    if (/\bpila\b/.test(t) && !/presyo|bayad|price|budget|barato|mahal/.test(t)) {
+      const item = ranked.find((r) => ["logo", "shirt", "layout", "poster"].includes(r.x.id));
+      if (item) return (/\bpila ka\b/.test(t) ? [item.x] : [item.x, T.find((x) => x.id === "price")]).map((x) => x[L]()).join("\n\n");
+    }
     let picks = ranked.slice(0, 2).filter((r, i) => i === 0 || r.s >= 2);
     // greetings/thanks only alone; skip them when a real question is also asked
     if (picks.length > 1) picks = picks.filter((r) => !["greet", "thanks"].includes(r.x.id));

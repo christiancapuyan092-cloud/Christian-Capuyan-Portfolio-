@@ -83,9 +83,10 @@ if (grid) {
   if (data.length) {
     grid.innerHTML = data
       .map(
-        (p) => `<article class="project" data-cat="${esc(p.cat)}">
-          <div class="project__img"><img src="${esc(encodeURI(p.src))}" alt="${esc(p.title)}" loading="lazy" /></div>
-          <div class="project__info"><span>${esc(p.title)}</span><span>${esc(p.label)}</span></div>
+        (p, i) => `<article class="project" data-cat="${esc(p.cat)}" data-i="${i}" role="button" tabindex="0" aria-label="View ${esc(p.title)}">
+          <div class="project__img"><img src="${esc(encodeURI(p.src))}" alt="${esc(p.title)}" loading="lazy" />${
+            p.images?.length > 1 ? `<span class="project__count">${p.images.length} images</span>` : ""}</div>
+          <div class="project__info"><span>${esc(p.title)}${p.badge ? ` <em class="badge-win">${esc(p.badge)}</em>` : ""}</span><span>${esc(p.label)}</span></div>
         </article>`
       )
       .join("");
@@ -121,16 +122,18 @@ if (grid) {
 
   filters.forEach((btn) =>
     btn.addEventListener("click", () => {
-      filters.forEach((b) => b.classList.remove("active"));
-      btn.classList.add("active");
+      filters.forEach((b) => { b.classList.toggle("active", b === btn); b.setAttribute("aria-pressed", b === btn); });
       current = btn.dataset.filter;
       shown = PAGE;
       apply();
     })
   );
+  filters.forEach((b) => b.setAttribute("aria-pressed", b.classList.contains("active")));
   moreBtn?.addEventListener("click", () => {
+    const firstNew = cards.filter((c) => current === "all" || c.dataset.cat === current)[shown];
     shown += PAGE;
     apply();
+    if (moreBtn.hidden) firstNew?.focus({ preventScroll: true }); // the button is gone: keep the keyboard position
   });
   apply();
 
@@ -138,6 +141,9 @@ if (grid) {
   const box = document.createElement("div");
   box.className = "lightbox";
   box.hidden = true;
+  box.setAttribute("role", "dialog");
+  box.setAttribute("aria-modal", "true");
+  box.setAttribute("aria-label", "Project viewer");
   box.innerHTML = `<button class="lightbox__close" aria-label="Close">&times;</button>
     <button class="lightbox__nav lightbox__prev" aria-label="Previous">&#8249;</button>
     <figure><img alt="" /><figcaption></figcaption></figure>
@@ -150,28 +156,39 @@ if (grid) {
 
   const showAt = (i) => {
     idx = (i + list.length) % list.length;
-    const card = list[idx];
-    const img = card.querySelector("img");
-    const [title, label] = [...card.querySelectorAll(".project__info span")].map((s) => s.textContent);
-    bImg.src = img.src;
-    bImg.alt = img.alt;
-    bCap.innerHTML = `<strong>${esc(title)}</strong> <span>${esc(label || "")}</span> <em>${idx + 1} / ${list.length}</em>`;
+    const { p, n } = list[idx];
+    const many = p.images.length > 1 ? `<em>${n + 1} / ${p.images.length}</em>` : "";
+    bImg.src = encodeURI(p.images[n]);
+    bImg.alt = p.images.length > 1 ? `${p.title}, image ${n + 1}` : p.title;
+    bCap.innerHTML = `<strong>${esc(p.title)}</strong> <span>${esc(p.label)}</span> ${many}`;
   };
+  // The arrows go through every image of a project, then on to the next project
+  let opener = null;
   const open = (card) => {
-    list = cards.filter((c) => !c.classList.contains("hide") && c.querySelector(".project__img img"));
+    list = cards
+      .filter((c) => !c.classList.contains("hide") && c.dataset.i)
+      .flatMap((c) => { const p = data[c.dataset.i]; return p.images.map((_, n) => ({ p, n })); });
     if (!list.length) return;
+    opener = card;
     box.hidden = false;
     document.body.style.overflow = "hidden";
-    showAt(list.indexOf(card));
+    showAt(list.findIndex((x) => x.p === data[card.dataset.i]));
+    box.querySelector(".lightbox__close").focus();
   };
   const close = () => {
     box.hidden = true;
     document.body.style.overflow = "";
+    opener?.focus({ preventScroll: true });
   };
 
   grid.addEventListener("click", (e) => {
     const card = e.target.closest(".project");
-    if (card && card.querySelector(".project__img img")) open(card);
+    if (card && card.dataset.i) open(card);
+  });
+  grid.addEventListener("keydown", (e) => {
+    if ((e.key !== "Enter" && e.key !== " ") || !e.target.dataset.i) return;
+    e.preventDefault();
+    open(e.target);
   });
   box.querySelector(".lightbox__close").addEventListener("click", close);
   box.querySelector(".lightbox__prev").addEventListener("click", () => showAt(idx - 1));
@@ -182,6 +199,12 @@ if (grid) {
     if (e.key === "Escape") close();
     if (e.key === "ArrowLeft") showAt(idx - 1);
     if (e.key === "ArrowRight") showAt(idx + 1);
+    if (e.key === "Tab") { // keep the keyboard inside the viewer
+      const btns = [...box.querySelectorAll("button")];
+      const i = btns.indexOf(document.activeElement);
+      e.preventDefault();
+      btns[(i + (e.shiftKey ? -1 : 1) + btns.length) % btns.length].focus();
+    }
   });
 }
 
