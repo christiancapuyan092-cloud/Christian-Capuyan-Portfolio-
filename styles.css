@@ -853,10 +853,10 @@ body {
 .piece--poster img, .piece--asean img { border-radius: 10px; }
 .piece--poster { --r: -8deg; width: 200px; left: 0; top: 38px; }
 .piece--asean { --r: 7deg; width: 165px; right: 0; bottom: 34px; }
-.piece--logo { --r: 8deg; z-index: 2; width: 142px; right: 22px; top: 46px; filter: drop-shadow(0 12px 20px rgba(0, 0, 0, .5)); }
+.piece--brochure { --r: 7deg; z-index: 0; width: 176px; right: 0; top: 14px; filter: drop-shadow(0 12px 20px rgba(0, 0, 0, .5)); }
 .piece--jersey { --r: -6deg; z-index: 2; width: 218px; left: -14px; bottom: -4px; filter: drop-shadow(0 18px 24px rgba(0, 0, 0, .6)); }
 .piece--asean img { animation-duration: 8.5s; animation-delay: -3s; }
-.piece--logo img { animation-duration: 6s; animation-delay: -2s; }
+.piece--brochure img { animation-duration: 6s; animation-delay: -2s; }
 .piece--jersey img { animation-duration: 9s; animation-delay: -5s; }
 @keyframes drift { from { transform: translateY(-5px); } to { transform: translateY(6px); } }
 
@@ -871,7 +871,7 @@ body {
   .hero__stage .hero__photo { --w: 212px; }
   .piece--poster { width: 112px; left: 4px; top: 14px; }
   .piece--asean { width: 92px; right: 4px; bottom: 12px; }
-  .piece--logo { width: 86px; right: 12px; top: 18px; }
+  .piece--brochure { width: 97px; right: 6px; top: 6px; }
   .piece--jersey { width: 126px; left: -2px; bottom: -6px; }
   .hero__text { display: flex; flex-direction: column; align-items: center; }
   .hero__hi { font-size: 17px; }
