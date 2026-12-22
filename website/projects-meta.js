@@ -9,16 +9,16 @@
 // - New images that are not listed here still show, at the very top.
 window.PROJECT_GROUPS = [
   { title: "National Heroes Day Poster", images: ["poster/I-GENS"] },
-  { title: "SK Barangay Esperanza Logo", images: ["logo/BARANGAY ESPERANZA"] },
+  { title: "SK Barangay Esperanza Logo", badge: "Champion", images: ["logo/BARANGAY ESPERANZA"] },
   { title: "Thunder Wolves CICT Jersey Set", images: ["tshirt/T-shirt 1", "tshirt/T-shirt 2", "tshirt/T-shirt 3", "tshirt/T-shirt 4", "tshirt/Jersey 2", "tshirt/Jersey 3", "tshirt/Jersey 4", "tshirt/Jersey 5"] },
   { title: "CICT Days 2025 Poster", images: ["layout/dsds"] },
-  { title: "SK Barangay Caniangan Logo", images: ["logo/BARANGAY CANIANGAN"] },
+  { title: "SK Barangay Caniangan Logo", badge: "Champion", images: ["logo/BARANGAY CANIANGAN"] },
   { title: "I-GENS Banner Set", images: ["layout/IGENS Banners"], cover: "featured/igens-banners.jpg" },
   { title: "TCGC Gandaw Singers Polo", images: ["tshirt/SSC POLO SHIRT-Recovered"] },
   { title: "UNM I-GENS 2026 Event Slides", images: ["layout/1 (3)", "layout/7", "layout/12", "layout/5", "layout/6", "layout/8", "layout/9", "layout/10", "layout/13", "layout/14", "layout/15", "layout/3 (2)", "layout/4", "layout/11", "layout/16", "layout/17", "layout/18"] },
   { title: "Setting Sail for ASEAN 2026 Poster", images: ["poster/sail"] },
   { title: "Altar Server Jersey", images: ["tshirt/Esports jersey mockup1 (1)"] },
-  { title: "SK Barangay Switch Logo", images: ["logo/BARANGAY SWITCH"] },
+  { title: "SK Barangay Switch Logo", badge: "Champion", images: ["logo/BARANGAY SWITCH"] },
   { title: "BSIT Polo Shirt", images: ["tshirt/Polo Shirt 5", "tshirt/Polo Shirt 7", "tshirt/Polo Shirt 9", "tshirt/Polo Shirt 11"] },
 
   { title: "CICT Convocation 2026 Program", images: ["layout/1 (2)", "layout/2 (2)", "layout/3"] },
@@ -31,7 +31,7 @@ window.PROJECT_GROUPS = [
   { title: "CAES Convocation 2025 Program", images: ["layout/1", "layout/2"] },
   { title: "NMSCST Varsity Jacket", images: ["tshirt/chinese collar design (1) (1)"] },
   { title: "Red Lynx Basketball Uniform", images: ["tshirt/Jersey 1"] },
-  { title: "SK Cluster 8 Logo", images: ["logo/SK Cluster 8 Logo"] },
+  { title: "SK Cluster 8 Logo", badge: "Champion", images: ["logo/SK Cluster 8 Logo"] },
   { title: "Realizing Internationalization Event", images: ["layout/PPT Program", "layout/19"] },
   { title: "Baybayin Student Council Polo", images: ["tshirt/Polo Shirt 2"] },
   { title: "Internationalization Phase I Posters", images: ["poster/1", "poster/2"] },

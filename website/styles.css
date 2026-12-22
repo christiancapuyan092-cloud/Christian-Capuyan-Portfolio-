@@ -424,6 +424,7 @@ a.contact-card:hover { border-color: var(--orange); transform: translateY(-3px);
   padding: 3px 10px; border-radius: 999px; background: rgba(15, 15, 15, .82); color: #fff;
   font-size: 12px; font-weight: 700; pointer-events: none;
 }
+.project__badge { right: auto; left: 10px; background: #b84300; }
 .project:hover .project__img > .project__count { transform: none; }
 .project:focus-visible, .filter:focus-visible, .btn:focus-visible, .lightbox button:focus-visible, .chat button:focus-visible {
   outline: 3px solid var(--orange-2); outline-offset: 3px;

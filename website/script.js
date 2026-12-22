@@ -83,10 +83,10 @@ if (grid) {
   if (data.length) {
     grid.innerHTML = data
       .map(
-        (p, i) => `<article class="project" data-cat="${esc(p.cat)}" data-i="${i}" role="button" tabindex="0" aria-label="View ${esc(p.title)}">
+        (p, i) => `<article class="project" data-cat="${esc(p.cat)}" data-i="${i}" role="button" tabindex="0" aria-label="View ${esc(p.title)}${p.badge ? ", " + esc(p.badge) : ""}">
           <div class="project__img"><img src="${esc(encodeURI(p.src))}" alt="${esc(p.title)}" loading="lazy" />${
-            p.images?.length > 1 ? `<span class="project__count">${p.images.length} images</span>` : ""}</div>
-          <div class="project__info"><span>${esc(p.title)}${p.badge ? ` <em class="badge-win">${esc(p.badge)}</em>` : ""}</span><span>${esc(p.label)}</span></div>
+            p.images?.length > 1 ? `<span class="project__count">${p.images.length} images</span>` : ""}${p.badge ? `<span class="project__count project__badge">🏆 ${esc(p.badge)}</span>` : ""}</div>
+          <div class="project__info"><span>${esc(p.title)}</span><span>${esc(p.label)}</span></div>
         </article>`
       )
       .join("");
@@ -160,7 +160,7 @@ if (grid) {
     const many = p.images.length > 1 ? `<em>${n + 1} / ${p.images.length}</em>` : "";
     bImg.src = encodeURI(p.images[n]);
     bImg.alt = p.images.length > 1 ? `${p.title}, image ${n + 1}` : p.title;
-    bCap.innerHTML = `<strong>${esc(p.title)}</strong> <span>${esc(p.label)}</span> ${many}`;
+    bCap.innerHTML = `<strong>${esc(p.title)}</strong> ${p.badge ? `<b class="badge-win">${esc(p.badge)}</b>` : ""} <span>${esc(p.label)}</span> ${many}`;
   };
   // The arrows go through every image of a project, then on to the next project
   let opener = null;
