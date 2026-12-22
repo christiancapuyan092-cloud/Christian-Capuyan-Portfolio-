@@ -21,6 +21,9 @@ Copy-Item (Join-Path $root 'images\profile.png') (Join-Path $out 'images\profile
 # Featured project screenshots
 Copy-Item (Join-Path $root 'featured') $out -Recurse -Force
 
+# Jersey Studio
+Copy-Item (Join-Path $root 'studio') $out -Recurse -Force
+
 # App icons (PWA)
 Copy-Item (Join-Path $root 'icons') $out -Recurse -Force
 

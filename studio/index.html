@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Jersey studio</title>
+<meta name="claude:search" content="A 3D jersey and polo designer. Pick a cut, pattern, colours, lettering and crest and see them on a shirt made of simulated cloth that can be turned, pulled and re-sewn. Add a team roster with sizes, then save a mockup or artwork sheet and copy an order brief for the designer. Bright colour backdrop with a dark control panel; a kit builder or uniform customizer.">
+<meta name="description" content="Design a team jersey or polo in 3D, add your roster, and send the brief to Christian Capuyan.">
+<script>/* The files beside this page need the closing slash in the address. */ if (/\/studio$/.test(location.pathname)) location.replace(location.pathname + "/" + location.hash);</script>
+<link rel="stylesheet" href="studio.css">
+</head>
+<body>
+<main>
+  <section id="stage" aria-label="Your jersey">
+    <div id="wall" aria-hidden="true"></div>
+    <canvas id="view" tabindex="0" role="img" aria-label="3D jersey. Use the left and right arrow keys to turn it."></canvas>
+    <header>
+      <h1>Jersey studio</h1>
+      <a href="../" id="home">by Christian Capuyan</a>
+    </header>
+    <div id="hist"><button id="undo" type="button">Undo</button><button id="redo" type="button">Redo</button></div>
+    <div id="tools">
+      <div class="seg" role="group" aria-label="What dragging does"><button type="button" id="m-turn" aria-pressed="true">Turn</button><button type="button" id="m-pull" aria-pressed="false">Pull</button></div>
+      <button type="button" id="flip">Show back</button>
+      <button type="button" id="breeze" aria-pressed="false">Breeze</button>
+      <button type="button" id="sew">Sew again</button>
+    </div>
+  </section>
+
+  <section id="panel" aria-label="Design controls">
+    <div role="tablist" aria-label="Steps">
+      <button role="tab" type="button" id="t-design" aria-controls="p-design" aria-selected="true">Design</button>
+      <button role="tab" type="button" id="t-letter" aria-controls="p-letter" aria-selected="false" tabindex="-1">Lettering</button>
+      <button role="tab" type="button" id="t-team" aria-controls="p-team" aria-selected="false" tabindex="-1">Roster</button>
+      <button role="tab" type="button" id="t-send" aria-controls="p-send" aria-selected="false" tabindex="-1">Send</button>
+    </div>
+
+    <div role="tabpanel" id="p-design" aria-labelledby="t-design">
+      <h2>Cut</h2>
+      <div id="cuts" class="seg" role="group" aria-label="Cut"></div>
+      <div class="head"><h2>Pattern</h2><button type="button" id="vary" class="link">Vary this pattern</button></div>
+      <div id="patterns" role="group" aria-label="Pattern"></div>
+      <div class="head"><h2>Colours</h2><button type="button" id="mixup" class="link">Surprise me</button></div>
+      <div id="kits" role="group" aria-label="Colour sets"></div>
+      <div id="wells"></div>
+    </div>
+
+    <div role="tabpanel" id="p-letter" aria-labelledby="t-letter" hidden>
+      <label for="team">Team name on the front</label>
+      <input id="team" maxlength="16" autocomplete="off">
+      <h2>Lettering style</h2>
+      <div id="fonts" role="group" aria-label="Lettering style"></div>
+      <label class="check"><input type="checkbox" id="outlined"> Outline around letters and numbers</label>
+      <p id="weak" role="status"></p>
+      <h2>Crest</h2>
+      <div id="crest">
+        <img id="crestimg" alt="Current crest">
+        <div><button type="button" id="crestpick">Upload your logo</button><button type="button" id="crestdrop" class="link">Remove crest</button>
+        <input type="file" id="crestfile" accept="image/png,image/jpeg,image/webp,image/svg+xml" hidden aria-label="Logo file">
+        <p>A PNG with a clear background works best. The one shown is Christian's globe emblem.</p></div>
+      </div>
+    </div>
+
+    <div role="tabpanel" id="p-team" aria-labelledby="t-team" hidden>
+      <p>Choose a player to see their name and number on the back. These are sample players: replace them with yours.</p>
+      <ul id="roster"></ul>
+      <button type="button" id="add">Add player</button>
+      <h2>Sizes to order</h2>
+      <div id="sizes"></div>
+    </div>
+
+    <div role="tabpanel" id="p-send" aria-labelledby="t-send" hidden>
+      <h2>Save pictures</h2>
+      <div class="row"><button type="button" id="savemock">Mockup, front and back</button><button type="button" id="saveflat">Flat artwork</button></div>
+      <h2>Order brief</h2>
+      <textarea id="brief" readonly rows="12" aria-label="Order brief"></textarea>
+      <button type="button" id="copy" class="main">Copy brief</button>
+      <p>Paste it in a message to Christian and attach your mockup and logo.</p>
+      <div class="row"><a id="mail" href="mailto:christiancapuyan092@gmail.com">Email</a><a href="https://m.me/christian.capuyan.247922" target="_blank" rel="noopener">Messenger</a></div>
+      <p id="addr">christiancapuyan092@gmail.com</p>
+      <label for="code">Open a design code</label>
+      <div class="row"><input id="code" autocomplete="off" spellcheck="false" placeholder="Paste the code from a brief"><button type="button" id="load">Open</button></div>
+    </div>
+    <p id="say" role="status"></p>
+  </section>
+</main>
+<script src="three.min.js"></script>
+<script src="cloth.js"></script>
+<script src="garments.js"></script>
+<script src="art.js"></script>
+<script src="scene.js"></script>
+<script src="studio.js"></script>
+</body>
+</html>
