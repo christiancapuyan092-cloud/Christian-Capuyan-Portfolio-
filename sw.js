@@ -1,7 +1,7 @@
 // Service worker: makes the portfolio installable and usable offline.
 // Pages/CSS/JS: network first (always fresh when online), cache as backup.
 // Images: cache first (fast), saved as you browse.
-const VERSION = 'v5';
+const VERSION = 'v7';
 const CORE = 'core-' + VERSION;
 const IMG = 'img-' + VERSION;
 const CORE_FILES = ['/', '/index.html', '/styles.css', '/script.js', '/projects-data.js', '/projects-meta.js', '/assistant.js',
