@@ -4,6 +4,8 @@
 
 # Your original images stay on your computer; website/images has the web copies.
 /images/
+# App installers: the copy in website/downloads is the one that goes online.
+/downloads/
 
 # Not needed online
 *.zip

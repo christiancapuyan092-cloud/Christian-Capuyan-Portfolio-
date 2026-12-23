@@ -784,6 +784,9 @@ body {
 .featured li { color: #bdbdbd; font-size: 14px; padding-left: 20px; position: relative; }
 .featured li::before { content: ""; position: absolute; left: 2px; top: 8px; width: 7px; height: 7px; border-radius: 50%; background: var(--orange); }
 .featured li strong { color: #eee; }
+.featured__actions { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 14px; }
+.featured .featured__note { font-size: 12.5px; color: #9a9a9a; margin-bottom: 0; }
+.featured__note em { color: #cfcfcf; font-style: normal; }
 
 @media (max-width: 900px) {
   .featured { grid-template-columns: 1fr; gap: 26px; padding: 18px; }

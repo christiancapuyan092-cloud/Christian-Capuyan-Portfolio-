@@ -24,6 +24,9 @@ Copy-Item (Join-Path $root 'featured') $out -Recurse -Force
 # Jersey Studio
 Copy-Item (Join-Path $root 'studio') $out -Recurse -Force
 
+# App downloads (GlassFrame installer and APK)
+if (Test-Path (Join-Path $root 'downloads')) { Copy-Item (Join-Path $root 'downloads') $out -Recurse -Force }
+
 # App icons (PWA)
 Copy-Item (Join-Path $root 'icons') $out -Recurse -Force
 
