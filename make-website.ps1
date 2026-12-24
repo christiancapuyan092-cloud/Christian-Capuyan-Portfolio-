@@ -35,6 +35,11 @@ foreach ($d in 'fonts', 'ai') { Copy-Item (Join-Path $root "suga\$d") $suga -Rec
 Copy-Item (Join-Path $root 'suga\attire\*.webp') (Join-Path $suga 'attire')
 Copy-Item (Join-Path $root 'suga\android\Shann-Photo-Studio.apk') (Join-Path $out 'downloads')
 
+# Stained Glass Studio (source folder: glass)
+$glass = Join-Path $out 'stained-glass'
+New-Item -ItemType Directory -Force $glass | Out-Null
+Copy-Item (Join-Path $root 'glass\index.html') $glass
+
 # App icons (PWA)
 Copy-Item (Join-Path $root 'icons') $out -Recurse -Force
 
