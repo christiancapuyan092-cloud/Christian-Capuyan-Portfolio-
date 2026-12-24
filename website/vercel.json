@@ -1,6 +1,7 @@
 {
   "redirects": [
     { "source": "/suga", "destination": "/shann-photo-studio/", "permanent": false },
+    { "source": "/suga/", "destination": "/shann-photo-studio/", "permanent": false },
     { "source": "/suga/:path*", "destination": "/shann-photo-studio/", "permanent": false },
     { "source": "/downloads/Suga.apk", "destination": "/downloads/Shann-Photo-Studio.apk", "permanent": false }
   ]
