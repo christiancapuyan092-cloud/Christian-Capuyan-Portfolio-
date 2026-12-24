@@ -1,12 +1,12 @@
 #!/bin/bash
-# Builds Suga.apk from the web app one folder up. Ubuntu packages needed:
+# Builds Shann-Photo-Studio.apk from the web app one folder up. Ubuntu packages needed:
 #   aapt apksigner zipalign dalvik-exchange libandroid-23-java default-jdk
 # Usage: KEYSTORE=/path/suga.keystore KEYPASS=... ./build.sh
 # Keep the keystore safe and out of this repository: a phone accepts an update only if it is signed with the same key.
 set -euo pipefail
 cd "$(dirname "$0")"
 : "${KEYSTORE:?}" "${KEYPASS:?}"
-CODE=3 NAME=1.1.1
+CODE=4 NAME=1.2
 JAR=/usr/lib/android-sdk/platforms/android-23/android.jar
 B=$(mktemp -d); trap 'rm -rf "$B"' EXIT
 mkdir -p "$B/assets/www/fonts" "$B/assets/www/attire" "$B/assets/www/ai" "$B/gen" "$B/classes"
@@ -17,6 +17,6 @@ javac -nowarn -Xlint:-options -source 8 -target 8 -bootclasspath "$JAR" -d "$B/c
 dalvik-exchange --dex --min-sdk-version=24 --output="$B/classes.dex" "$B/classes"
 (cd "$B" && aapt add raw.apk classes.dex >/dev/null)
 zipalign -f 4 "$B/raw.apk" "$B/aligned.apk"
-apksigner sign --ks "$KEYSTORE" --ks-pass env:KEYPASS --out Suga.apk "$B/aligned.apk"
-rm -f Suga.apk.idsig
-apksigner verify --min-sdk-version 24 Suga.apk && ls -l Suga.apk
+apksigner sign --ks "$KEYSTORE" --ks-pass env:KEYPASS --out Shann-Photo-Studio.apk "$B/aligned.apk"
+rm -f Shann-Photo-Studio.apk.idsig
+apksigner verify --min-sdk-version 24 Shann-Photo-Studio.apk && ls -l Shann-Photo-Studio.apk

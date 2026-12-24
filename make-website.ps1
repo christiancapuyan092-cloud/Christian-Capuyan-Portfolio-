@@ -8,7 +8,7 @@ if (Test-Path $out) { Remove-Item $out -Recurse -Force }
 New-Item -ItemType Directory -Force $out | Out-Null
 
 # Site files
-$files = 'index.html', 'styles.css', 'script.js', 'projects-data.js', 'projects-meta.js', 'avatar.svg', 'Christian_Capuyan_Resume.pdf', 'robots.txt', 'sitemap.xml', 'manifest.webmanifest', 'sw.js', 'assistant.js'
+$files = 'vercel.json', 'index.html', 'styles.css', 'script.js', 'projects-data.js', 'projects-meta.js', 'avatar.svg', 'Christian_Capuyan_Resume.pdf', 'robots.txt', 'sitemap.xml', 'manifest.webmanifest', 'sw.js', 'assistant.js'
 foreach ($f in $files) {
   $src = Join-Path $root $f
   if (Test-Path $src) { Copy-Item $src $out } else { Write-Host "  missing: $f" -ForegroundColor Yellow }
@@ -27,13 +27,13 @@ Copy-Item (Join-Path $root 'studio') $out -Recurse -Force
 # App downloads (GlassFrame installer and APK)
 if (Test-Path (Join-Path $root 'downloads')) { Copy-Item (Join-Path $root 'downloads') $out -Recurse -Force }
 
-# Suga photo editor: the web version and its Android app
-$suga = Join-Path $out 'suga'
+# Shann Photo Studio (source folder: suga): the web version and its Android app
+$suga = Join-Path $out 'shann-photo-studio'
 New-Item -ItemType Directory -Force $suga, (Join-Path $suga 'attire'), (Join-Path $out 'downloads') | Out-Null
 foreach ($f in 'index.html', 'suga.css', 'engine.js', 'wear.js', 'app.js') { Copy-Item (Join-Path $root "suga\$f") $suga }
 foreach ($d in 'fonts', 'ai') { Copy-Item (Join-Path $root "suga\$d") $suga -Recurse -Force }
 Copy-Item (Join-Path $root 'suga\attire\*.webp') (Join-Path $suga 'attire')
-Copy-Item (Join-Path $root 'suga\android\Suga.apk') (Join-Path $out 'downloads')
+Copy-Item (Join-Path $root 'suga\android\Shann-Photo-Studio.apk') (Join-Path $out 'downloads')
 
 # App icons (PWA)
 Copy-Item (Join-Path $root 'icons') $out -Recurse -Force

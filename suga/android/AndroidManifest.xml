@@ -2,14 +2,14 @@
 <!-- No INTERNET permission on purpose: photos cannot leave the phone through this app. -->
 <manifest xmlns:android="http://schemas.android.com/apk/res/android" package="ph.suga.editor">
     <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" android:maxSdkVersion="28" />
-    <application android:label="Suga" android:icon="@mipmap/icon" android:theme="@style/Suga" android:largeHeap="true" android:allowBackup="false" android:hardwareAccelerated="true">
+    <application android:label="Shann Photo Studio" android:icon="@mipmap/icon" android:theme="@style/Suga" android:largeHeap="true" android:allowBackup="false" android:hardwareAccelerated="true">
         <activity android:name=".MainActivity" android:exported="true" android:launchMode="singleTask" android:windowSoftInputMode="adjustResize"
             android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboard|keyboardHidden|navigation|uiMode|fontScale|locale|layoutDirection">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
-            <intent-filter android:label="Edit in Suga">
+            <intent-filter android:label="Edit in Shann Photo Studio">
                 <action android:name="android.intent.action.SEND" />
                 <action android:name="android.intent.action.SEND_MULTIPLE" />
                 <category android:name="android.intent.category.DEFAULT" />

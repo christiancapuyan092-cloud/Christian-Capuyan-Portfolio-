@@ -223,7 +223,7 @@ public class MainActivity extends Activity {
                     ContentValues v = new ContentValues();
                     v.put(MediaStore.MediaColumns.DISPLAY_NAME, name);
                     v.put(MediaStore.MediaColumns.MIME_TYPE, mime);
-                    v.put("relative_path", Environment.DIRECTORY_PICTURES + "/Suga");
+                    v.put("relative_path", Environment.DIRECTORY_PICTURES + "/Shann Photo Studio");
                     v.put("is_pending", 1);
                     s.uri = getContentResolver().insert(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, v);
                     if (s.uri == null) return "";
@@ -233,7 +233,7 @@ public class MainActivity extends Activity {
                         requestPermissions(new String[]{Manifest.permission.WRITE_EXTERNAL_STORAGE}, STORAGE);
                         return "ask";
                     }
-                    File dir = new File(Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_PICTURES), "Suga");
+                    File dir = new File(Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_PICTURES), "Shann Photo Studio");
                     dir.mkdirs();
                     int dot = name.lastIndexOf('.');
                     s.file = new File(dir, name);
