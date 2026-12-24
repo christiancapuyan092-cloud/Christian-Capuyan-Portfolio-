@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Suga photo editor</title>
+<meta name="claude:search" content="A photo developing studio in the browser, in the manner of Adobe Lightroom. Import a shoot, adjust exposure, white balance, tone curve, color mixer and grading, smooth skin, heal spots, crop, and paint masks; copy edits across a set, star the keepers and export a batch with a watermark. Also lays out ID pictures (1x1, 2x2, passport) on 4R, 5R, 8R or A4 sheets for printing. Dark gray workspace with a filmstrip and a red accent.">
+<meta name="description" content="A free Lightroom-style photo editor for small studios, with batch export and ID picture print sheets.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script>/* The files beside this page need the closing slash in the address. */ if (/\/suga$/.test(location.pathname)) location.replace(location.pathname + "/" + location.hash);</script>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="suga.css">
+</head>
+<body>
+<header>
+ <h1>Suga</h1>
+ <label class="btn main" for="file">Add photos</label><input type="file" id="file" multiple accept="image/*,.cr2,.cr3,.nef,.arw,.dng,.raf,.orf,.rw2,.pef,.srw">
+ <span class="gap"></span>
+ <button id="undo">Undo</button><button id="redo">Redo</button>
+ <button id="idb">ID print</button><button id="exp" class="main">Export</button>
+</header>
+<main>
+ <section id="stage" aria-label="Photo">
+  <canvas id="gl"></canvas><svg id="ov" aria-hidden="true"></svg>
+  <div id="hit" role="img" tabindex="0" aria-label="The photo being edited"></div>
+  <div id="view"><button id="before" aria-pressed="false">Before</button><button id="fit">Fit</button><button id="one">100%</button></div>
+  <p id="msg" role="status"></p>
+ </section>
+ <aside aria-label="Editing">
+  <nav id="tabs" role="group" aria-label="Tools"></nav>
+  <div id="panel"></div>
+ </aside>
+ <footer>
+  <div id="bar"><span id="count"></span><div id="stars" role="group" aria-label="Rating"></div><span class="gap"></span>
+   <label for="filter" class="sr">Show</label><select id="filter"><option value="0">All photos</option><option value="1">1 star and up</option><option value="2">2 stars and up</option><option value="3">3 stars and up</option><option value="4">4 stars and up</option><option value="5">5 stars</option></select>
+   <button id="many" aria-pressed="false">Select</button><button id="all">Select all</button><button id="copy">Copy edits</button><button id="paste">Paste edits</button><button id="del">Remove</button></div>
+  <div id="film" role="listbox" aria-label="Photos" aria-multiselectable="true"></div>
+ </footer>
+</main>
+
+<dialog id="xd" aria-labelledby="xh"><form method="dialog"><h2 id="xh">Export</h2>
+ <label for="xw">Photos</label><select id="xw"></select>
+ <label for="xs">Long side</label><select id="xs"><option value="0">Full size</option><option value="4096">4096 px</option><option value="3000">3000 px</option><option value="2048">2048 px, Facebook</option><option value="1350">1350 px, Instagram</option></select>
+ <label for="xf">File type</label><select id="xf"><option value="jpg">JPG, 300 dpi</option><option value="png">PNG</option></select>
+ <label for="xq">Quality <output id="xqo"></output></label><input type="range" id="xq" min="50" max="100" value="92">
+ <label for="xt">Watermark</label><input id="xt" placeholder="Your studio name, or leave empty" autocomplete="off">
+ <label for="xp">Watermark place</label><select id="xp"><option value="br">Bottom right</option><option value="bl">Bottom left</option><option value="bc">Bottom center</option><option value="mc">Large across the middle</option></select>
+ <p id="xm" role="status"></p><div class="end"><button value="no">Close</button><button type="button" id="xgo" class="main">Save</button></div></form></dialog>
+
+<dialog id="pd" aria-labelledby="ph"><form method="dialog"><h2 id="ph">ID print sheet</h2>
+ <div id="pwrap"><canvas id="pc"></canvas></div>
+ <div id="packs" class="chips" role="group" aria-label="Packages"></div>
+ <label for="ps">Paper</label><select id="ps"></select>
+ <div id="counts"></div>
+ <label class="check"><input type="checkbox" id="pl" checked> Cutting lines</label>
+ <p id="pm" role="status"></p><div class="end"><button value="no">Close</button><button type="button" id="pgo" class="main">Save sheet</button></div></form></dialog>
+<div id="drop" hidden>Drop to add photos</div>
+<script src="engine.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
