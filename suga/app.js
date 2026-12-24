@@ -72,7 +72,7 @@ function sample(){const c=document.createElement('canvas'),w=c.width=1800,h=c.he
 
 /* ---------- filmstrip ---------- */
 function thumb(p){if(E.lost())return;const s=E.source(worn(p),360);s.fw=p.w;s.fh=p.h;const t=E.finish(s,p.e,200,{canvas:p.cv});E.free(s);return t}
-let thumbT;const thumbSoon=()=>{clearTimeout(thumbT);const p=cur;thumbT=setTimeout(()=>p&&thumb(p),220)};
+const thumbSoon=()=>{const p=cur;if(!p)return;clearTimeout(p.tt);p.tt=setTimeout(()=>photos.includes(p)&&thumb(p),220)};
 const shown=()=>photos.filter(p=>p.stars>=+$('filter').value);
 function film(){const f=$('film'),list=shown();f.replaceChildren(...list.map(p=>{const b=p.btn||=document.createElement('button');if(!p.cv.parentNode){b.append(p.cv,document.createElement('span'));b.addEventListener('click',e=>pick(p,e))}b.className=p===cur?'cur':'';b.setAttribute('role','option');b.setAttribute('aria-selected',sel.has(p));b.setAttribute('aria-label',p.name);b.title=p.name;b.lastChild.textContent='★'.repeat(p.stars);b.lastChild.hidden=!p.stars;return b}));
  $('count').textContent=sel.size>1?`${sel.size} selected`:cur?`${list.indexOf(cur)+1} of ${list.length}`:'No photos';

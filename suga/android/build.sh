@@ -6,7 +6,7 @@
 set -euo pipefail
 cd "$(dirname "$0")"
 : "${KEYSTORE:?}" "${KEYPASS:?}"
-CODE=2 NAME=1.1
+CODE=3 NAME=1.1.1
 JAR=/usr/lib/android-sdk/platforms/android-23/android.jar
 B=$(mktemp -d); trap 'rm -rf "$B"' EXIT
 mkdir -p "$B/assets/www/fonts" "$B/assets/www/attire" "$B/assets/www/ai" "$B/gen" "$B/classes"

@@ -27,6 +27,14 @@ Copy-Item (Join-Path $root 'studio') $out -Recurse -Force
 # App downloads (GlassFrame installer and APK)
 if (Test-Path (Join-Path $root 'downloads')) { Copy-Item (Join-Path $root 'downloads') $out -Recurse -Force }
 
+# Suga photo editor: the web version and its Android app
+$suga = Join-Path $out 'suga'
+New-Item -ItemType Directory -Force $suga, (Join-Path $suga 'attire'), (Join-Path $out 'downloads') | Out-Null
+foreach ($f in 'index.html', 'suga.css', 'engine.js', 'wear.js', 'app.js') { Copy-Item (Join-Path $root "suga\$f") $suga }
+foreach ($d in 'fonts', 'ai') { Copy-Item (Join-Path $root "suga\$d") $suga -Recurse -Force }
+Copy-Item (Join-Path $root 'suga\attire\*.webp') (Join-Path $suga 'attire')
+Copy-Item (Join-Path $root 'suga\android\Suga.apk') (Join-Path $out 'downloads')
+
 # App icons (PWA)
 Copy-Item (Join-Path $root 'icons') $out -Recurse -Force
 
