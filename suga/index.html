@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <title>Suga photo editor</title>
-<meta name="claude:search" content="A photo developing studio in the browser, in the manner of Adobe Lightroom. Import a shoot, adjust exposure, white balance, tone curve, color mixer and grading, smooth skin, heal spots, crop, and paint masks; copy edits across a set, star the keepers and export a batch with a watermark. Also lays out ID pictures (1x1, 2x2, passport) on 4R, 5R, 8R or A4 sheets for printing. Dark gray workspace with a filmstrip and a red accent.">
+<meta name="claude:search" content="A photo developing studio in the browser, in the manner of Adobe Lightroom. Import a shoot, adjust exposure, white balance, tone curve, color mixer and grading, smooth skin, heal spots, crop, and paint masks; copy edits across a set, star the keepers and export a batch with a watermark. Puts formal attire (suits, barong, blazers, toga) on an ID photo and fits it to the face and shoulders. Also lays out ID pictures (1x1, 2x2, passport) on 4R, 5R, 8R or A4 sheets for printing. Dark gray workspace with a filmstrip and a red accent.">
 <meta name="description" content="A free Lightroom-style photo editor for small studios, with batch export and ID picture print sheets.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <script>/* The files beside this page need the closing slash in the address. */ if (/\/suga$/.test(location.pathname)) location.replace(location.pathname + "/" + location.hash);</script>
@@ -54,6 +54,7 @@
  <p id="pm" role="status"></p><div class="end"><button value="no">Close</button><button type="button" id="pgo" class="main">Save sheet</button></div></form></dialog>
 <div id="drop" hidden>Drop to add photos</div>
 <script src="engine.js"></script>
+<script src="wear.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

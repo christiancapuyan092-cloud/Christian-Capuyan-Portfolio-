@@ -3,7 +3,7 @@ const Engine=(()=>{
 const HUES=['Red','Orange','Yellow','Green','Aqua','Blue','Purple','Magenta'];
 const fresh=()=>({ex:0,con:0,hi:0,sh:0,wh:0,bl:0,temp:0,tint:0,vib:0,sat:0,tex:0,cla:0,deh:0,skin:0,back:0,sharp:0,nr:0,cnr:0,vig:0,grain:0,
  hsl:Array(24).fill(0),curve:{m:[[0,0],[1,1]],r:[[0,0],[1,1]],g:[[0,0],[1,1]],b:[[0,0],[1,1]]},grade:{s:[0,0],m:[0,0],h:[0,0]},
- crop:{x:0,y:0,w:1,h:1,a:0,rot:0,flip:0,ratio:'free'},masks:[],spots:[]});
+ crop:{x:0,y:0,w:1,h:1,a:0,rot:0,flip:0,ratio:'free'},masks:[],spots:[],attire:null});
 const MAXM=6,MAXS=30;
 const FS=`#version 300 es
 precision highp float; precision highp sampler2DArray;

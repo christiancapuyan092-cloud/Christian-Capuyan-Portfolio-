@@ -6,6 +6,30 @@ const small=matchMedia('(pointer:coarse)').matches,LIMIT=small?2560:4096;
 let photos=[],cur=null,src=null,sel=new Set,tab='edit',clip=null,looks=[],seq=0;
 let hue=0,chan='m',cp=0,mask=-1,tool=null,brushR=.05,erase=false,showMask=false,spotR=.02,spot=-1,before=false,many=false;
 
+/* ---------- attire ---------- */
+let raw=null,coarse=false;const ownNames={},ownURLs={},ownURL=i=>ownURLs[i]||=URL.createObjectURL(Wear.own.get(i));
+const ASL=[{k:'s',n:'Size',a:60,b:150,tr:'',st:1,f:1},{k:'w',n:'Shoulder width',a:70,b:140,tr:'',st:1,f:1},{k:'n',n:'Collar width',a:75,b:140,tr:'',st:1,f:1},{k:'r',n:'Tilt',a:-15,b:15,tr:'',st:1},{k:'lum',n:'Attire brightness',a:-100,b:100,tr:'',st:1},{k:'warm',n:'Attire warmth',a:-100,b:100,tr:'#5b8ff0,#888,#f0b040',st:1}];
+const wkey=p=>p.e.attire?JSON.stringify(p.e.attire)+(p.matte?1:0):'';
+const fitTo=(m,l)=>{const k=Math.min(1,l/Math.max(m.width,m.height)),c=Wear.canvas(m.width*k,m.height*k),x=c.getContext('2d');x.imageSmoothingQuality='high';x.drawImage(m,0,0,c.width,c.height);return c};
+const worn=p=>p.e.attire?Wear.paint(p.small,p.e.attire,p.matte):p.small;
+/* the picture the engine develops: the photo as shot, or dressed; smaller while something is being dragged */
+function dress(){const p=cur,k=wkey(p),a=p.e.attire;if(a&&!Wear.pics.has(a.id)){src.wear=k;prep(p).then(()=>{if(cur===p&&src){src.wear=null;draw()}thumb(p)});return}
+ const b=coarse&&a?(raw.mini||=fitTo(raw,900)):raw,s=E.source(a?Wear.paint(b,a,p.matte):b,LIMIT);s.fw=p.w;s.fh=p.h;s.wear=coarse?k+'~':k;E.free(src);src=s;draw.again=coarse;if(!coarse)thumbSoon()}
+async function prep(p){const a=p.e.attire;if(!a)return;try{await Wear.pic(a.id)}catch(e){p.e.attire=null;return}
+ if(!p.matte&&db)await new Promise(r=>{const q=db.transaction('meta').objectStore('meta').get('matte-'+p.id);q.onerror=()=>r();q.onsuccess=async()=>{const v=q.result;if(v)try{const i=await createImageBitmap(v.blob,{premultiplyAlpha:'none',colorSpaceConversion:'none'});p.matte={matte:fitTo(i,512),box:v.box,fit:v.fit,rot:v.rot}}catch(e){}r()}})}
+async function studyPhoto(p){const rot=p.e.crop.rot;if(p.matte?.fit&&p.matte.rot===rot)return p.matte;const m=await decode(p.blob),c=Wear.turned(fitTo(m,2000),rot);m.close();const s=await Wear.study(c);if(!s)return null;p.matte={...s,rot};if(!p.sample)s.matte.toBlob(blob=>put('meta',{id:'matte-'+p.id,blob,box:s.box,fit:s.fit,rot}),'image/png');return p.matte}
+/* head and shoulders, square, the way 1x1 and 2x2 pictures are framed */
+function idCrop(p){const a=p.e.attire;if(!a)return;const O=E.geo(p.e,p.w,p.h).O,F=(a.s0||a.s)*O[0],x=(p.e.crop.flip?1-a.x:a.x)*O[0],y=(p.matte?.fit?.y??a.y)*O[1],z=Math.min(3.5*F,O[0],O[1]);p.e.crop.a=0;p.e.crop.ratio='1:1';setCrop([clamp(x-z/2,0,O[0]-z),clamp(y-z*.64,0,O[1]-z),z,z],p.e,p)}
+let dressing=false;async function wearIt(id,again){if(dressing||!cur)return;dressing=true;const list=sel.size>1?[...sel]:[cur];let missed=0,failed=false,i=0;
+ try{await Wear.pic(id);for(const p of list){say(list.length>1?`Dressing ${++i} of ${list.length}`:'Finding the face and shoulders',0);await new Promise(r=>setTimeout(r,30));const old=p.e.attire;if(old&&!again){old.id=id}
+  else{let s=null;try{s=await studyPhoto(p)}catch(e){failed=true}const f=s?s.fit:{x:.5,y:.45,s:.25,w:1,n:1,r:0,lum:0,warm:0,clean:1,hair:1};if(!s){missed++;p.matte=null}const plain=p.e.crop.x===0&&p.e.crop.y===0&&p.e.crop.w===1&&p.e.crop.h===1;p.e.attire={...f,id,s0:f.s,rot:p.e.crop.rot};if(s&&plain)idCrop(p)}
+  commit(p,true);if(p!==cur)thumb(p)}
+ say(failed?'The face finder could not start here. Drag the attire into place and set its size.':missed?`No clear face in ${missed} ${missed>1?'photos':'photo'}. Drag the attire into place there.`:list.length>1?`${list.length} photos dressed. Check each one and adjust.`:'Drag the attire to adjust it.',5000)}catch(e){say('This attire could not be opened.')}
+ dressing=false;refresh();fit()}
+const frameToUp=(f0,f1,a)=>{const g=G(),O=g.O,q=f=>{const d=[f[0]-g.C[0],f[1]-g.C[1]],x=(g.C[0]+g.cs*d[0]-g.sn*d[1])/O[0],y=(g.C[1]+g.sn*d[0]+g.cs*d[1])/O[1];return[x,y]},s=q(f0),t=q(f1);let dx=t[0]-s[0],dy=t[1]-s[1];if(cur.e.crop.flip)dx=-dx;for(let k=(cur.e.crop.rot-(a.rot||0)+4)%4;k>0;k--)[dx,dy]=[dy,-dx];return[dx,dy]};
+const wfile=document.createElement('input');Object.assign(wfile,{type:'file',id:'wfile',accept:'image/png,image/webp',multiple:true,className:'sr'});wfile.tabIndex=-1;document.body.append(wfile);
+wfile.addEventListener('change',async()=>{let last=null;for(const f of[...wfile.files])try{const blob=await Wear.adopt(f),id='own'+Date.now().toString(36)+(seq++);Wear.own.set(id,blob);ownNames[id]=f.name.replace(/\.[^.]+$/,'').slice(0,40);await put('meta',{id:'own-'+id,name:ownNames[id],blob});last=id}catch(e){say(e.message||'That picture could not be opened.',6000)}wfile.value='';if(last&&cur)wearIt(last);else panel()});
+
 /* ---------- keeping work: photos and edits live in this browser ---------- */
 let db=null;const openDB=new Promise(r=>{try{const q=indexedDB.open('suga',1);q.onupgradeneeded=()=>{q.result.createObjectStore('photos',{keyPath:'id'});q.result.createObjectStore('edits',{keyPath:'id'});q.result.createObjectStore('meta',{keyPath:'id'})};q.onsuccess=()=>{db=q.result;r()};q.onerror=()=>r()}catch(e){r()}});
 const put=(s,v)=>new Promise(r=>{if(!db)return r(false);try{const t=db.transaction(s,'readwrite');t.objectStore(s).put(v);t.oncomplete=()=>r(true);t.onerror=t.onabort=()=>r(false)}catch(e){r(false)}});
@@ -21,9 +45,10 @@ async function rawJpeg(f){const b=new Uint8Array(await f.arrayBuffer()),at=[];fo
  let best=null,area=0;for(let i=0;i<at.length;i++){const end=b.length,bl=new Blob([b.subarray(at[i],end)],{type:'image/jpeg'});try{const m=await createImageBitmap(bl);if(m.width*m.height>area){area=m.width*m.height;best=[at[i],m.width,m.height]}m.close()}catch(e){}}
  if(!best)throw 0;const m=await createImageBitmap(new Blob([b.subarray(best[0])],{type:'image/jpeg'}));/* trim what follows the picture */let end=b.length;for(let i=best[0]+2;i<b.length-1;){if(b[i]!==255){i++;continue}const k=b[i+1];if(k===0xDA){for(i+=2;i<b.length-1;i++)if(b[i]===255&&b[i+1]!==0&&(b[i+1]<0xD0||b[i+1]>0xD7)&&b[i+1]!==255)break;if(b[i+1]===0xD9){end=i+2;break}}else if(k===0xD9){end=i+2;break}else i+=2+(b[i+2]<<8|b[i+3])}
  m.close();return new Blob([b.subarray(best[0],end)],{type:'image/jpeg'})}
-const decode=b=>createImageBitmap(b,{imageOrientation:'from-image'});
+/* cut-out pictures get the white backdrop a print would have */
+const decode=async b=>{const m=await createImageBitmap(b,{imageOrientation:'from-image'});if(!/png|webp|gif|avif/.test(b.type))return m;const c=document.createElement('canvas');c.width=m.width;c.height=m.height;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(m,0,0);m.close();return createImageBitmap(c)};
 function thumbCanvas(m){const k=Math.min(1,360/Math.max(m.width,m.height)),c=document.createElement('canvas');c.width=Math.max(1,Math.round(m.width*k));c.height=Math.max(1,Math.round(m.height*k));const x=c.getContext('2d');x.imageSmoothingQuality='high';x.drawImage(m,0,0,c.width,c.height);return c}
-async function addPhoto(blob,o){const m=await decode(blob),p={id:o.id,name:o.name,blob,w:m.width,h:m.height,e:Object.assign(E.fresh(),o.e||{}),stars:o.stars||0,n:o.n,sample:o.sample,hist:[],at:0,small:thumbCanvas(m),cv:document.createElement('canvas')};m.close();p.hist=[JSON.stringify(p.e)];photos.push(p);thumb(p);return p}
+async function addPhoto(blob,o){const m=await decode(blob),p={id:o.id,name:o.name,blob,w:m.width,h:m.height,e:Object.assign(E.fresh(),o.e||{}),stars:o.stars||0,n:o.n,sample:o.sample,hist:[],at:0,small:thumbCanvas(m),cv:document.createElement('canvas')};m.close();p.hist=[JSON.stringify(p.e)];photos.push(p);if(p.e.attire)await prep(p);thumb(p);return p}
 async function addFiles(fs){fs=[...fs].filter(f=>f.type.startsWith('image/')||RAW.test(f.name));if(!fs.length)return;let bad=[],raw=0,full=false,first=null,i=0;
  for(const f of fs){say(`Adding ${++i} of ${fs.length}`,0);try{const r=RAW.test(f.name),blob=r?await rawJpeg(f):f,id=Date.now().toString(36)+'-'+(seq++)+Math.random().toString(36).slice(2,6),n=Date.now()+i/1000,p=await addPhoto(blob,{id,name:f.name,n});raw+=r;first??=p;
    if(!await put('photos',{id,name:f.name,blob:new Blob([blob],{type:blob.type}),n}))full=true;keep(p);film()}catch(e){bad.push(f.name)}}
@@ -46,7 +71,7 @@ function sample(){const c=document.createElement('canvas'),w=c.width=1800,h=c.he
  const d=x.getImageData(0,0,w,h);for(let i=0;i<d.data.length;i+=4){const n=(rnd()-.5)*9;d.data[i]+=n;d.data[i+1]+=n;d.data[i+2]+=n}x.putImageData(d,0,0);return new Promise(r=>c.toBlob(r,'image/jpeg',.94))}
 
 /* ---------- filmstrip ---------- */
-function thumb(p){if(E.lost())return;const s=E.source(p.small,360);s.fw=p.w;s.fh=p.h;const t=E.finish(s,p.e,200,{canvas:p.cv});E.free(s);return t}
+function thumb(p){if(E.lost())return;const s=E.source(worn(p),360);s.fw=p.w;s.fh=p.h;const t=E.finish(s,p.e,200,{canvas:p.cv});E.free(s);return t}
 let thumbT;const thumbSoon=()=>{clearTimeout(thumbT);const p=cur;thumbT=setTimeout(()=>p&&thumb(p),220)};
 const shown=()=>photos.filter(p=>p.stars>=+$('filter').value);
 function film(){const f=$('film'),list=shown();f.replaceChildren(...list.map(p=>{const b=p.btn||=document.createElement('button');if(!p.cv.parentNode){b.append(p.cv,document.createElement('span'));b.addEventListener('click',e=>pick(p,e))}b.className=p===cur?'cur':'';b.setAttribute('role','option');b.setAttribute('aria-selected',sel.has(p));b.setAttribute('aria-label',p.name);b.title=p.name;b.lastChild.textContent='★'.repeat(p.stars);b.lastChild.hidden=!p.stars;return b}));
@@ -56,8 +81,8 @@ function film(){const f=$('film'),list=shown();f.replaceChildren(...list.map(p=>
 function pick(p,e){const l=shown();if(e.shiftKey&&cur){const a=l.indexOf(cur),b=l.indexOf(p);l.slice(Math.min(a,b),Math.max(a,b)+1).forEach(q=>sel.add(q));film()}
  else if(e.ctrlKey||e.metaKey||many){sel.has(p)&&p!==cur?sel.delete(p):sel.add(p);film()}else open(p)}
 let job=0;async function open(p){if(!p){cur=null;E.free(src);src=null;sel.clear();film();panel();draw();return}
- const my=++job;cur=p;if(!many)sel=new Set([p]);sel.add(p);mask=-1;spot=-1;before=false;const t=E.source(p.small,360);t.fw=p.w;t.fh=p.h;E.free(src);src=t;src.rough=true;fit();film();panel();p.btn?.scrollIntoView({block:'nearest',inline:'nearest'});
- try{const m=await decode(p.blob);if(my!==job){m.close();return}const s=E.source(m,LIMIT);m.close();E.free(src);src=s;draw();if(tab==='presets')panel()}catch(e){say('This photo could not be opened again.')}}
+ const my=++job;cur=p;if(!many)sel=new Set([p]);sel.add(p);mask=-1;spot=-1;before=false;const t=E.source(worn(p),360);t.fw=p.w;t.fh=p.h;t.wear=wkey(p);E.free(src);src=t;src.rough=true;raw=null;fit();film();panel();p.btn?.scrollIntoView({block:'nearest',inline:'nearest'});
+ try{const m=await decode(p.blob);if(my!==job){m.close();return}raw=fitTo(m,LIMIT);m.close();dress();if(tab==='presets')panel()}catch(e){say('This photo could not be opened again.')}}
 const step=d=>{const l=shown(),i=l.indexOf(cur)+d;if(l[i])open(l[i])};
 const rate=n=>{if(!cur)return;const v=cur.stars===n?0:n;for(const p of sel.size?sel:[cur]){p.stars=v;keep(p)}film()};
 $('stars').addEventListener('click',e=>{const b=e.target.closest('button');if(b)rate(+b.dataset.n)});
@@ -65,11 +90,11 @@ $('filter').addEventListener('change',()=>{const l=shown();film();if(l.length&&!
 $('many').addEventListener('click',()=>{many=!many;if(!many&&cur)sel=new Set([cur]);film()});$('all').addEventListener('click',()=>{sel=new Set(shown());film()});
 $('copy').addEventListener('click',()=>{clip=clone(cur.e);film();say('Edits copied. Choose photos, then paste.')});
 /* cropping, healing and masks belong to one frame, so they stay behind */
-const look=e=>{const{crop,masks,spots,...r}=clone(e);return r};
+const look=e=>{const{crop,masks,spots,attire,...r}=clone(e);return r};
 function applyTo(list,e){for(const p of list){Object.assign(p.e,clone(e));commit(p,true);if(p!==cur)thumb(p)}refresh()}
 $('paste').addEventListener('click',()=>{const l=sel.size?[...sel]:[cur];applyTo(l,look(clip));say(`Pasted to ${l.length} ${l.length>1?'photos':'photo'}. Crop, healing and masks stay as they were.`)});
 $('del').addEventListener('click',()=>{const l=[...sel];if($('del').dataset.sure!=='1'){$('del').dataset.sure='1';$('del').textContent=`Remove ${l.length}?`;setTimeout(()=>{$('del').dataset.sure='';$('del').textContent='Remove'},3000);return}
- $('del').dataset.sure='';$('del').textContent='Remove';const i=Math.min(...l.map(p=>photos.indexOf(p)));for(const p of l){photos.splice(photos.indexOf(p),1);drop('photos',p.id);drop('edits',p.id)}sel.clear();open(photos[Math.min(i,photos.length-1)])});
+ $('del').dataset.sure='';$('del').textContent='Remove';const i=Math.min(...l.map(p=>photos.indexOf(p)));for(const p of l){photos.splice(photos.indexOf(p),1);drop('photos',p.id);drop('edits',p.id);drop('meta','matte-'+p.id)}sel.clear();open(photos[Math.min(i,photos.length-1)])});
 
 /* ---------- history ---------- */
 function commit(p=cur,quiet){if(!p)return;const s=JSON.stringify(p.e);if(s!==p.hist[p.at]){p.hist.length=p.at+1;p.hist.push(s);if(p.hist.length>60)p.hist.shift();p.at=p.hist.length-1;keep(p)}if(!quiet){thumbSoon();hbtn()}}
@@ -86,7 +111,7 @@ function zoomAt(z,x=W/2,y=H/2){if(!cur)return;const g=G(),lo=Math.min((W-28)/g.R
 const toF=(x,y)=>[cx+(x-W/2)/zoom,cy+(y-H/2)/zoom],toS=(fx,fy)=>[(fx-cx)*zoom+W/2,(fy-cy)*zoom+H/2];
 const uvS=(u,v)=>toS(...G().toFrame(u,v)),sUV=(x,y)=>G().toUV(...toF(x,y));
 const draw=()=>{raf||=requestAnimationFrame(()=>{raf=0;paint()})};
-let hT=0;function paint(){const d=DPR(),c=$('gl');if(!cur||!src){c.width=c.height=1;$('ov').innerHTML='';hbtn();return}if(E.lost())return;
+let hT=0;function paint(){const d=DPR(),c=$('gl');if(!cur||!src){c.width=c.height=1;$('ov').innerHTML='';hbtn();return}if(E.lost())return;if(raw&&src.wear!==wkey(cur)+(coarse&&cur.e.attire?'~':''))dress();
  const w=Math.round(W*d),h=Math.round(H*d);E.screen(src,cur.e,{w,h,fx:cx-W/2/zoom,fy:cy-H/2/zoom,fs:1/(zoom*d),full:tab==='crop',before,show:tab==='masks'&&showMask&&mask>=0?mask:-1});
  overlay();histogram();hbtn();$('before').setAttribute('aria-pressed',before)}
 new ResizeObserver(()=>{const b=$('stage').getBoundingClientRect();W=b.width;H=b.height;fitted?fit():draw()}).observe($('stage'));
@@ -117,7 +142,8 @@ hit.addEventListener('pointerdown',e=>{if(!cur||e.button>1)return;hit.setPointer
  if(fingers.size===2){if(op?.undo)op.undo();const[a,b]=[...fingers.values()];op={k:'pinch',d:Math.hypot(a[0]-b[0],a[1]-b[1]),z:zoom,m:[(a[0]+b[0])/2,(a[1]+b[1])/2]};return}
  if(fingers.size>2)return;const h=near(q),ed=cur.e,uv=sUV(...q),keepE=JSON.stringify(ed),undo=()=>{cur.e=JSON.parse(keepE);mask=Math.min(mask,cur.e.masks.length-1);spot=-1;draw()};
  if(e.button===1){op={k:'pan',q,c:[cx,cy]};return}
- if(tab==='crop'){const f=toF(...q),R=G().R,inside=f[0]>R[0]&&f[1]>R[1]&&f[0]<R[0]+R[2]&&f[1]<R[1]+R[3];op=h?{k:'crop',c:h.k.crop,R,undo}:inside?{k:'cmove',f,R,undo}:{k:'pan',q,c:[cx,cy]}}
+ if(tab==='attire'&&ed.attire)op={k:'wear',f:toF(...q),a:[ed.attire.x,ed.attire.y],undo};
+ else if(tab==='crop'){const f=toF(...q),R=G().R,inside=f[0]>R[0]&&f[1]>R[1]&&f[0]<R[0]+R[2]&&f[1]<R[1]+R[3];op=h?{k:'crop',c:h.k.crop,R,undo}:inside?{k:'cmove',f,R,undo}:{k:'pan',q,c:[cx,cy]}}
  else if(tab==='heal'){if(h){spot=h.k.spot;op={k:'spot',h:h.k,undo};panel()}else if(ed.spots.length<E.MAXS&&uv.every(v=>v>0&&v<1)){const s=donor(...uv,spotR);ed.spots.push({x:uv[0],y:uv[1],sx:s[0],sy:s[1],r:spotR});spot=ed.spots.length-1;op={k:'spot',h:{spot},undo,idle:q};panel()}else if(ed.spots.length>=E.MAXS)say(`A photo takes up to ${E.MAXS} healed spots.`)}
  else if(tab==='masks'&&(tool!==null||ed.masks[mask]?.t===2)&&!h){
   if(tool===0||tool===1){ed.masks.push({t:tool,id:Date.now(),inv:0,g:tool?[...uv,.001,.001]:[...uv,uv[0],uv[1]+.001],a:{ex:.6,con:0,temp:0,sat:0,cla:0,soft:0}});mask=ed.masks.length-1;op={k:'mnew',t:tool,uv,undo};tool=null}
@@ -135,17 +161,18 @@ hit.addEventListener('pointermove',e=>{const q=pos(e);hover=e.pointerType==='tou
  else if(k==='mnew'){const m=ed.masks[mask];if(op.t)m.g=[op.uv[0],op.uv[1],Math.max(.01,Math.abs(uv[0]-op.uv[0])*1.4),Math.max(.01,Math.abs(uv[1]-op.uv[1])*1.4)];else m.g=[...op.uv,...uv]}
  else if(k==='mg'){const g=ed.masks[mask].g;if(op.h==='c'){g[0]=uv[0];g[1]=uv[1]}else if(op.h==='rx')g[2]=Math.max(.01,Math.abs(uv[0]-g[0]));else if(op.h==='ry')g[3]=Math.max(.01,Math.abs(uv[1]-g[1]));else{g[op.h]=uv[0];g[op.h+1]=uv[1]}}
  else if(k==='brush'){const s=ed.masks[mask].s.at(-1),gap=Math.max(2,s.r*Math.max(cur.w,cur.h)*zoom*.22),d=Math.hypot(q[0]-op.l[0],q[1]-op.l[1]),n=Math.floor(d/gap);for(let i=1;i<=n;i++){const t=i*gap/d;s.p.push(...sUV(op.l[0]+(q[0]-op.l[0])*t,op.l[1]+(q[1]-op.l[1])*t).map(v=>+v.toFixed(4)))}if(n)op.l=q}
+ else if(k==='wear'){const a=ed.attire,d=frameToUp(op.f,toF(...q),a);a.x=op.a[0]+d[0];a.y=op.a[1]+d[1];coarse=true}
  else if(k==='cmove'){const f=toF(...q),g=G(),R=op.R;let r=[R[0]+f[0]-op.f[0],R[1]+f[1]-op.f[1],R[2],R[3]];/* slide along each side on its own */const now=g.R;for(const t of[[r[0],r[1]],[r[0],now[1]],[now[0],r[1]]])if(valid([...t,R[2],R[3]])){setCrop([...t,R[2],R[3]]);break}}
  else if(k==='crop')dragCrop(op,toF(...q));
  draw()});
 const lift=e=>{fingers.delete(e.pointerId);if(!op)return;if(op.k==='pinch'){if(!fingers.size)op=null;return}
- if(e.type==='pointercancel'){op.undo?.();op=null;return}
- if(op.tap){fitted?zoomAt(1/DPR(),...op.q):fit()}else if(op.k!=='pan'){commit();if(op.k==='mnew'||op.k==='brush')panel()}op=null;draw()};
+ if(e.type==='pointercancel'){coarse=false;op.undo?.();op=null;return}
+ if(op.tap){fitted?zoomAt(1/DPR(),...op.q):fit()}else if(op.k!=='pan'){coarse=false;commit();if(op.k==='mnew'||op.k==='brush')panel()}op=null;draw()};
 hit.addEventListener('pointerup',lift);hit.addEventListener('pointercancel',lift);hit.addEventListener('pointerleave',()=>{hover=null;if(cur)overlay()});
 hit.addEventListener('wheel',e=>{e.preventDefault();zoomAt(zoom*Math.exp(-e.deltaY*(e.ctrlKey?.01:.0016)),...pos(e))},{passive:false});
 
 /* ---------- crop ---------- */
-const setCrop=(r,e=cur.e)=>{const O=E.geo(e,cur.w,cur.h).O;Object.assign(e.crop,{x:r[0]/O[0],y:r[1]/O[1],w:r[2]/O[0],h:r[3]/O[1]})};
+const setCrop=(r,e=cur.e,p=cur)=>{const O=E.geo(e,p.w,p.h).O;Object.assign(e.crop,{x:r[0]/O[0],y:r[1]/O[1],w:r[2]/O[0],h:r[3]/O[1]})};
 /* a crop is good if, turned about its own center, it stays on the photo */
 const valid=r=>r[2]>30&&r[3]>30&&G().inside(r);
 const ratio=()=>{const k=cur.e.crop.ratio,O=G().O;if(k==='free')return 0;if(k==='orig')return O[0]/O[1];const[a,b]=k.split(':').map(Number),t=a/b;return cur.e.crop.turn?1/t:t};
@@ -171,7 +198,7 @@ P('Black and white',{sat:-100,con:18,cla:10,hi:-12}),P('Deep black and white',{s
 const useLook=o=>applyTo([cur],{...look(E.fresh()),...o});
 
 /* ---------- panel ---------- */
-const TABS=[['edit','Edit'],['presets','Presets'],['crop','Crop'],['heal','Heal'],['masks','Masks']];
+const TABS=[['edit','Edit'],['presets','Presets'],['attire','Attire'],['crop','Crop'],['heal','Heal'],['masks','Masks']];
 const SL=(k,n,a=-100,b=100,tr='',st=1)=>({k,n,a,b,tr,st});
 const GROUPS=[['Light',[SL('ex','Exposure',-4,4,'',.05),SL('con','Contrast'),SL('hi','Highlights'),SL('sh','Shadows'),SL('wh','Whites'),SL('bl','Blacks')]],
 ['Color',[SL('temp','Temperature',-100,100,'#5b8ff0,#888,#f0b040'),SL('tint','Tint',-100,100,'#4fb55a,#888,#d45bc4'),SL('vib','Vibrance'),SL('sat','Saturation')]],
@@ -192,6 +219,10 @@ function panel(){const el=$('panel'),top=el.scrollTop,same=el.dataset.tab===tab;
     h+=sec('Color mixer',`<div class="dots" id="dots">${E.HUES.map((n,i)=>`<button data-h="${i}" style="--c:${DOT[i]}" aria-label="${n}" title="${n}" aria-pressed="${i===hue}"></button>`).join('')}</div>`+['Hue','Saturation','Brightness'].map((t,j)=>{const id='mx'+j;bind(id,()=>cur.e.hsl[j*8+hue],v=>cur.e.hsl[j*8+hue]=v);return sl(id,SL(id,`${E.HUES[hue]} ${t.toLowerCase()}`),e.hsl[j*8+hue])}).join(''));
     h+=sec('Color grading',`<div class="wheels">${[['s','Shadows'],['m','Midtones'],['h','Highlights']].map(([k,n])=>{const[a,b]=e.grade[k],t=a*Math.PI/180;return`<div><div class="wheel" data-w="${k}" title="Double-click to reset"><i style="left:${50+Math.cos(t)*b/2}%;top:${50+Math.sin(t)*b/2}%"></i></div>${n}</div>`}).join('')}</div>`)}})}
  if(tab==='presets'){h=`<h2>Looks</h2><div class="looks" id="looks">${LOOKS.map((l,i)=>`<button data-l="${i}"><canvas></canvas>${l.name}</button>`).join('')}</div><h2>My presets</h2>${looks.length?`<div class="looks" id="mine">${looks.map((l,i)=>`<div><button data-m="${i}" style="width:100%"><canvas></canvas>${esc(l.name)}</button><button data-x="${i}" aria-label="Delete ${esc(l.name)}" style="width:100%;margin-top:3px">Delete</button></div>`).join('')}</div>`:'<p>Save the edit you are working on to use it again on the next shoot.</p>'}<div class="item"><input id="pname" placeholder="Preset name" aria-label="Preset name" maxlength="40"><button id="psave">Save preset</button></div>`}
+ if(tab==='attire'){const a=e.attire,B=(id,n)=>`<button data-a="${id}" aria-pressed="${a?.id===id}"><img alt="" src="${Wear.own.has(id)?ownURL(id):`attire/${id}.webp`}">${esc(n)}</button>`;h=`<h2>Formal attire</h2><p>Tap one and Suga puts it on. Then drag it on the photo, or use the sliders, until it sits right. For clients 18 and older.</p>`;
+  if(a){for(const s of ASL){bind('w-'+s.k,()=>Math.round(s.f?cur.e.attire[s.k]*100/(s.k==='s'?cur.e.attire.s0:1):cur.e.attire[s.k]),v=>cur.e.attire[s.k]=s.f?v/100*(s.k==='s'?cur.e.attire.s0:1):v,s.f?100:0);h+=sl('w-'+s.k,s,binds['w-'+s.k].get())}
+   h+=`<div class="row"><button id="wc" aria-pressed="${!!a.clean}">Remove old clothes</button><button id="wh" aria-pressed="${!!a.hair}">Hair in front</button></div><div class="row"><button id="wf">Fit again</button><button id="wi">ID crop</button><button id="wx">Take off</button></div>`}
+  h+=`<div class="looks wear">${Wear.LIST.map(([i,n])=>B(i,n)).join('')}</div><h2>My attire</h2>${Wear.own.size?`<div class="looks wear">${[...Wear.own.keys()].map(i=>B(i,ownNames[i])).join('')}</div>`:'<p>Have your own templates? Add a PNG with the background removed.</p>'}<div class="row"><label class="btn" for="wfile">Add attire PNG</label>${a&&Wear.own.has(a.id)?'<button id="wd">Delete this attire</button>':''}</div>`}
  if(tab==='crop'){bind('ang',()=>cur.e.crop.a,v=>{cur.e.crop.a=v;const R=G().R;if(!base)base=[...R];const at=k=>[base[0]+base[2]*(1-k)/2,base[1]+base[3]*(1-k)/2,base[2]*k,base[3]*k];let lo=0,hi=1;if(valid(at(1)))lo=1;else for(let i=0;i<20;i++){const m=(lo+hi)/2;valid(at(m))?lo=m:hi=m}lo?setCrop(at(lo)):biggest()});
   h=`<h2>Shape</h2><div class="row" id="ratios">${Object.entries(RATIOS).map(([k,n])=>`<button data-r="${k}" aria-pressed="${k===e.crop.ratio}">${n}</button>`).join('')}</div><div class="row"><button id="cturn">Swap tall and wide</button></div>${sl('ang',SL('a','Straighten',-45,45,'',.1),e.crop.a)}<div class="row"><button id="rl">Turn left</button><button id="rr">Turn right</button><button id="fl">Flip</button></div><div class="row"><button id="cx">Reset crop</button><button id="ok" class="main">Done</button></div>`}
  if(tab==='heal'){bind('sr',()=>spot>=0&&e.spots[spot]?+(e.spots[spot].r*1000).toFixed(0):spotR*1000,v=>{spotR=v/1000;if(cur.e.spots[spot])cur.e.spots[spot].r=spotR});
@@ -202,22 +233,23 @@ function panel(){const el=$('panel'),top=el.scrollTop,same=el.dataset.tab===tab;
   if(m||tool===2){if(tool===2||m.t===2){bind('br',()=>Math.round(brushR*500),v=>{brushR=v/500});h+=sl('br',SL('br','Brush size',2,150),binds.br.get())}
    if(m){if(m.t===2)h+=`<div class="row"><button id="bp" aria-pressed="${!erase}">Paint</button><button id="be" aria-pressed="${erase}">Erase</button></div>`;h+=`<div class="row"><button id="inv" aria-pressed="${!!m.inv}">Invert</button><button id="shm" aria-pressed="${showMask}">Show mask</button></div>`+MSL.map(s=>{bind('m-'+s.k,()=>cur.e.masks[mask].a[s.k],v=>cur.e.masks[mask].a[s.k]=v);return sl('m-'+s.k,s,m.a[s.k])}).join('')}}}
  el.innerHTML=h;if(same)el.scrollTop=top;if(tab==='edit'){curveDraw();if(src)histogram()}if(tab==='presets')previews();hbtn()}
-function previews(){if(!src)return;const s=E.source(cur.small,360);s.fw=cur.w;s.fh=cur.h;const base=look(E.fresh());document.querySelectorAll('.looks button[data-l],.looks button[data-m]').forEach(b=>{const o=b.dataset.l?LOOKS[b.dataset.l].o:looks[b.dataset.m].o;E.finish(s,{...clone(cur.e),...base,...o},210,{canvas:b.querySelector('canvas')})});E.free(s)}
+function previews(){if(!src)return;const s=E.source(worn(cur),360);s.fw=cur.w;s.fh=cur.h;const base=look(E.fresh());document.querySelectorAll('.looks button[data-l],.looks button[data-m]').forEach(b=>{const o=b.dataset.l?LOOKS[b.dataset.l].o:looks[b.dataset.m].o;E.finish(s,{...clone(cur.e),...base,...o},210,{canvas:b.querySelector('canvas')})});E.free(s)}
 let base=null;
-function slide(t,done){const id=t.id.replace(/-n$/,''),b=binds[id];if(!b||!cur)return;const v=clamp(+t.value||0,+$(id).min,+$(id).max);b.set(v);if(t.type==='range')$(id+'-n').value=v;else{$(id).value=v;if(done)t.value=v}
+function slide(t,done){const id=t.id.replace(/-n$/,''),b=binds[id];if(!b||!cur)return;const v=clamp(+t.value||0,+$(id).min,+$(id).max);b.set(v);if(id.startsWith('w-'))coarse=!done;if(t.type==='range')$(id+'-n').value=v;else{$(id).value=v;if(done)t.value=v}
  if(id==='sat')$('bw').setAttribute('aria-pressed',v===-100);if(done){base=null;if(id!=='br')commit()}draw()}
 $('panel').addEventListener('input',e=>{if(e.target.type==='range'||e.target.type==='number')slide(e.target)});
 $('panel').addEventListener('change',e=>{if(e.target.type==='range'||e.target.type==='number')slide(e.target,true)});
 $('panel').addEventListener('toggle',e=>{if(e.target.dataset?.g){openG[e.target.dataset.g]=e.target.open;if(e.target.open)curveDraw()}},true);
-$('panel').addEventListener('dblclick',e=>{const l=e.target.closest('label'),r=e.target.type==='range'?e.target.id:l?.htmlFor,w=e.target.closest('.wheel');if(w){cur.e.grade[w.dataset.w]=[0,0];commit();refresh()}else if(binds[r]&&!['br','sr'].includes(r)){binds[r].set(0);$(r).value=0;$(r+'-n').value=0;base=null;commit();draw()}});
+$('panel').addEventListener('dblclick',e=>{const l=e.target.closest('label'),r=e.target.type==='range'?e.target.id:l?.htmlFor,w=e.target.closest('.wheel');if(w){cur.e.grade[w.dataset.w]=[0,0];commit();refresh()}else if(binds[r]&&!['br','sr'].includes(r)){binds[r].set(binds[r].def);$(r).value=binds[r].def;$(r+'-n').value=binds[r].def;base=null;commit();draw()}});
 $('tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setTab(b.dataset.t)});
 function setTab(t){const was=tab;tab=t;tool=null;picker=false;before=false;base=null;panel();if(was==='crop'||t==='crop')fit();else draw()}
 $('panel').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!cur)return;const d=b.dataset,ed=cur.e,save=()=>{commit();refresh()};
- if(d.c){chan=d.c;panel()}else if(d.h){hue=+d.h;panel()}else if(d.l){useLook(LOOKS[d.l].o)}else if(d.m){useLook(looks[d.m].o)}
+ if(d.a){wearIt(d.a)}else if(d.c){chan=d.c;panel()}else if(d.h){hue=+d.h;panel()}else if(d.l){useLook(LOOKS[d.l].o)}else if(d.m){useLook(looks[d.m].o)}
  else if(d.x){looks.splice(d.x,1);put('meta',{id:'looks',v:looks});panel()}
  else if(d.r){ed.crop.ratio=d.r;if(d.r!=='free'){const O=G().O;ed.crop.turn=O[0]>O[1]&&!['1:1','16:9','orig'].includes(d.r)&&d.r!=='35:45';biggest()}commit();panel();draw()}
  else if(d.t){const t=+d.t;tool=tool===t?null:t;mask=-1;panel();draw()}else if(d.k){mask=+d.k===mask?-1:+d.k;tool=null;panel();draw()}else if(d.kx){ed.masks.splice(d.kx,1);mask=-1;save()}
- else switch(b.id){case'auto':if(src)auto();break;case'wbp':picker=!picker;panel();if(picker)say('Click something that should be white or gray.');break;case'bw':ed.sat=ed.sat===-100?0:-100;save();break;case'reset':applyTo([cur],look(E.fresh()));break;
+ else switch(b.id){case'wc':ed.attire.clean=ed.attire.clean?0:1;save();break;case'wh':ed.attire.hair=ed.attire.hair?0:1;save();break;case'wx':ed.attire=null;save();break;case'wf':wearIt(ed.attire.id,true);break;case'wi':idCrop(cur);save();fit();break;case'wd':{const id=ed.attire.id;Wear.own.delete(id);Wear.pics.delete(id);drop('meta','own-'+id);for(const p of photos)if(p.e.attire?.id===id){p.e.attire=null;commit(p,true);thumb(p)}save();break}
+  case'auto':if(src)auto();break;case'wbp':picker=!picker;panel();if(picker)say('Click something that should be white or gray.');break;case'bw':ed.sat=ed.sat===-100?0:-100;save();break;case'reset':applyTo([cur],look(E.fresh()));break;
   case'cturn':ed.crop.turn=!ed.crop.turn;if(['free','orig'].includes(ed.crop.ratio)){const R=G().R,O=G().O;ed.crop.ratio='free';const k=Math.min(1,O[0]/R[3],O[1]/R[2]),r=[0,0,R[3]*k,R[2]*k];r[0]=(O[0]-r[2])/2;r[1]=(O[1]-r[3])/2;valid(r)?setCrop(r):biggest()}else biggest();save();break;
   case'rl':turn(-1);break;case'rr':turn(1);break;case'fl':mirror();break;case'cx':ed.crop=E.fresh().crop;commit();panel();fit();break;case'ok':setTab('edit');break;
   case'sd':ed.spots.splice(spot,1);spot=-1;save();break;case'sa':ed.spots=[];spot=-1;save();break;
@@ -245,7 +277,7 @@ async function toFile(c,type,q){let b=await new Promise(r=>c.toBlob(r,type==='pn
 const CRC=Uint32Array.from({length:256},(_,n)=>{for(let k=0;k<8;k++)n=n&1?0xEDB88320^n>>>1:n>>>1;return n>>>0});
 async function zip(files){const parts=[],dir=[];let off=0;const enc=new TextEncoder,now=new Date,tm=now.getHours()<<11|now.getMinutes()<<5,dt=now.getFullYear()-1980<<9|now.getMonth()+1<<5|now.getDate();for(const f of files){const d=new Uint8Array(await f.b.arrayBuffer());let c=~0;for(let i=0;i<d.length;i++)c=CRC[(c^d[i])&255]^c>>>8;c=~c>>>0;const n=enc.encode(f.n),head=(sig,x)=>{const v=new DataView(new ArrayBuffer(x?46:30));let o=0;const s=a=>{v.setUint16(o,a,true);o+=2},l=a=>{v.setUint32(o,a,true);o+=4};l(sig);if(x)s(20);s(20);s(2048);s(0);s(tm);s(dt);l(c);l(d.length);l(d.length);s(n.length);s(0);if(x){s(0);s(0);s(0);l(0);l(off)}return v.buffer};parts.push(head(0x04034b50),n,f.b);dir.push(head(0x02014b50,1),n);off+=30+n.length+d.length}
  const size=dir.reduce((a,b)=>a+b.byteLength,0),v=new DataView(new ArrayBuffer(22));v.setUint32(0,0x06054b50,true);v.setUint16(8,files.length,true);v.setUint16(10,files.length,true);v.setUint32(12,size,true);v.setUint32(16,off,true);return new Blob([...parts,...dir,v.buffer],{type:'application/zip'})}
-async function develop(p,long){const m=await decode(p.blob),s=E.source(m,16384);m.close();const c=E.finish(s,p.e,long);E.free(s);return c}
+async function develop(p,long){const m=await decode(p.blob);let im=m;if(p.e.attire){await prep(p);const c=Wear.canvas(m.width,m.height);c.getContext('2d').drawImage(m,0,0);im=Wear.paint(c,p.e.attire,p.matte)}const s=E.source(im,16384);m.close();if(im!==m)im.width=1;const c=E.finish(s,p.e,long);E.free(s);return c}
 function mark(c,t,at){if(!t)return;const x=c.getContext('2d'),m=Math.min(c.width,c.height),big=at==='mc';let z=big?m*.14:m*.038;const font=()=>x.font=`600 ${z}px "Hanken Grotesk",system-ui,sans-serif`;font();const w=x.measureText(t).width;if(w>c.width*.88){z*=c.width*.88/w;font()}const pad=m*.035;x.globalAlpha=big?.32:.8;x.fillStyle='#fff';x.shadowColor='#0009';x.shadowBlur=z*.18;x.textBaseline=big?'middle':'alphabetic';x.textAlign={br:'right',bl:'left'}[at]||'center';x.fillText(t,{br:c.width-pad,bl:pad}[at]??c.width/2,big?c.height/2:c.height-pad)}
 const prefs=()=>{try{return JSON.parse(localStorage.getItem('suga-export'))||{}}catch(e){return{}}};
 $('exp').addEventListener('click',()=>{const o=prefs();$('xw').innerHTML=`<option value="cur">This photo</option>${sel.size>1?`<option value="sel" selected>${sel.size} selected</option>`:''}<option value="all">All ${shown().length} shown</option>`;for(const k of['xs','xf','xq','xt','xp'])if(o[k]!=null)$(k).value=o[k];$('xqo').textContent=$('xq').value;$('xm').textContent='';$('xd').showModal()});
@@ -285,7 +317,7 @@ addEventListener('keydown',e=>{if(document.querySelector('dialog[open]')||e.targ
 
 /* ---------- start ---------- */
 (async()=>{film();if(!E.init($('gl'))){say('Suga needs WebGL 2. Try a current Chrome, Edge, Firefox or Safari.',0);return}panel();
- await openDB;const[ps,es,mt]=await Promise.all([all('photos'),all('edits'),all('meta')]);looks=mt.find(m=>m.id==='looks')?.v||[];const ed=new Map(es.map(e=>[e.id,e]));
+ await openDB;const[ps,es,mt]=await Promise.all([all('photos'),all('edits'),all('meta')]);looks=mt.find(m=>m.id==='looks')?.v||[];for(const m of mt)if(m.id.startsWith('own-')){Wear.own.set(m.id.slice(4),m.blob);ownNames[m.id.slice(4)]=m.name}const ed=new Map(es.map(e=>[e.id,e]));
  let miss=0;for(const p of ps.sort((a,b)=>a.n-b.n)){const e=ed.get(p.id);try{await addPhoto(p.blob,{id:p.id,name:p.name,n:p.n,e:e?.e,stars:e?.stars});film()}catch(x){miss++}}
  if(!photos.length&&!ps.length){const p=await addPhoto(await sample(),{id:'sample',name:'sample.jpg',n:0,sample:true});Object.assign(p.e,{ex:.2,hi:-28,sh:30,vib:18,temp:8,cla:12});p.hist=[JSON.stringify(p.e)];thumb(p);say('This is a sample. Add your own photos to begin.',8000)}
  if(miss)say(`${miss} saved photos could not be opened.`);if(photos.length)open(photos[0]);if(app)window.sugaShared()})();

@@ -143,7 +143,7 @@ public class MainActivity extends Activity {
                     String type = getContentResolver().getType(photo);
                     return new WebResourceResponse(type == null ? "image/jpeg" : type, null, getContentResolver().openInputStream(photo));
                 }
-                return new WebResourceResponse(mime(p), p.endsWith(".woff2") ? null : "utf-8", getAssets().open("www" + p));
+                return new WebResourceResponse(mime(p), mime(p).startsWith("text/") ? "utf-8" : null, getAssets().open("www" + p));
             } catch (IOException e) { /* answered below */
             } catch (RuntimeException e) { /* answered below */
             }
@@ -159,8 +159,10 @@ public class MainActivity extends Activity {
     static String mime(String p) {
         if (p.endsWith(".html")) return "text/html";
         if (p.endsWith(".css")) return "text/css";
-        if (p.endsWith(".js")) return "text/javascript";
+        if (p.endsWith(".js") || p.endsWith(".mjs")) return "text/javascript";
         if (p.endsWith(".woff2")) return "font/woff2";
+        if (p.endsWith(".webp")) return "image/webp";
+        if (p.endsWith(".wasm")) return "application/wasm";
         return "application/octet-stream";
     }
 

@@ -6,11 +6,11 @@
 set -euo pipefail
 cd "$(dirname "$0")"
 : "${KEYSTORE:?}" "${KEYPASS:?}"
-CODE=1 NAME=1.0
+CODE=2 NAME=1.1
 JAR=/usr/lib/android-sdk/platforms/android-23/android.jar
 B=$(mktemp -d); trap 'rm -rf "$B"' EXIT
-mkdir -p "$B/assets/www/fonts" "$B/gen" "$B/classes"
-cp ../index.html ../suga.css ../engine.js ../app.js "$B/assets/www/"; cp ../fonts/* "$B/assets/www/fonts/"
+mkdir -p "$B/assets/www/fonts" "$B/assets/www/attire" "$B/assets/www/ai" "$B/gen" "$B/classes"
+cp ../index.html ../suga.css ../engine.js ../app.js ../wear.js "$B/assets/www/"; cp ../attire/*.webp "$B/assets/www/attire/"; cp ../ai/* "$B/assets/www/ai/"; cp ../fonts/* "$B/assets/www/fonts/"
 aapt package -f -m -J "$B/gen" -M AndroidManifest.xml -S res -A "$B/assets" -I "$JAR" -F "$B/raw.apk" \
   --min-sdk-version 24 --target-sdk-version 34 --version-code $CODE --version-name $NAME
 javac -nowarn -Xlint:-options -source 8 -target 8 -bootclasspath "$JAR" -d "$B/classes" $(find src "$B/gen" -name '*.java')
