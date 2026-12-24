@@ -233,8 +233,12 @@ $('panel').addEventListener('pointermove',e=>{if(!grab)return;if(grab.w)return w
 for(const t of['pointerup','pointercancel'])$('panel').addEventListener(t,()=>{if(grab){grab=null;commit()}});
 
 /* ---------- saving files ---------- */
+/* inside the Android app, pictures go straight to the phone's gallery */
+const app=window.SugaApp;
+async function toGallery(blob,name){const id=app.open(name,/png$/i.test(name)?'image/png':'image/jpeg');if(id==='ask')throw Error('Allow Suga to save photos, then press Save again.');if(!id)throw Error('The phone did not let Suga save. Check the free storage.');
+ try{for(let o=0;o<blob.size;o+=786432){const u=await new Promise((r,j)=>{const f=new FileReader;f.onload=()=>r(f.result);f.onerror=j;f.readAsDataURL(blob.slice(o,o+786432))});if(!app.append(id,u.slice(u.indexOf(',')+1)))throw 0}if(!app.close(id,true))throw 0}catch(e){app.close(id,false);throw Error('Saving stopped. Check the free storage on this phone.')}}
 let dl=null;const host=window.claude?.use;const dlReady=host?window.claude.use('downloads').then(d=>dl=d).catch(()=>null):null;
-async function saveFile(blob,filename){if(host){await Promise.race([dlReady,new Promise(r=>setTimeout(r,8000))]);if(!dl)throw Error('Saving is not available in this view. Open the page in a browser while signed in.');try{await dl.save({filename,data:blob})}catch(e){throw Error(e.code==='declined'?'Not saved.':e.code==='host_unavailable'?'This app cannot save files. Open the page in a browser.':'The file could not be saved. Try again.')}return}
+async function saveFile(blob,filename){if(app)return toGallery(blob,filename);if(host){await Promise.race([dlReady,new Promise(r=>setTimeout(r,8000))]);if(!dl)throw Error('Saving is not available in this view. Open the page in a browser while signed in.');try{await dl.save({filename,data:blob})}catch(e){throw Error(e.code==='declined'?'Not saved.':e.code==='host_unavailable'?'This app cannot save files. Open the page in a browser.':'The file could not be saved. Try again.')}return}
  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=filename;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),6e4)}
 /* print shops read the size from this tag */
 async function toFile(c,type,q){let b=await new Promise(r=>c.toBlob(r,type==='png'?'image/png':'image/jpeg',q));if(!b)throw Error('This device ran out of memory. Try a smaller size.');if(type!=='png'){const h=new Uint8Array(await b.slice(0,20).arrayBuffer());if(h[2]===255&&h[3]===0xE0&&h[6]===74){h.set([1,1,44,1,44],13);b=new Blob([h,b.slice(20)],{type:'image/jpeg'})}}return b}
@@ -248,8 +252,9 @@ $('exp').addEventListener('click',()=>{const o=prefs();$('xw').innerHTML=`<optio
 $('xq').addEventListener('input',()=>$('xqo').textContent=$('xq').value);
 let busy=false;$('xgo').addEventListener('click',async()=>{if(busy)return;busy=true;$('xgo').disabled=true;const o={};for(const k of['xs','xf','xq','xt','xp'])o[k]=$(k).value;try{localStorage.setItem('suga-export',JSON.stringify(o))}catch(e){}
  const w=$('xw').value,list=w==='cur'?[cur]:w==='sel'?photos.filter(p=>sel.has(p)):shown(),out=[],names=new Set;
- try{await document.fonts?.ready;for(const[i,p]of list.entries()){$('xm').textContent=`Developing ${i+1} of ${list.length}`;await new Promise(r=>setTimeout(r,20));const c=await develop(p,+o.xs);mark(c,o.xt.trim(),o.xp);const b=await toFile(c,o.xf,o.xq/100);c.width=1;let s=p.name.replace(/\.[^.]+$/,'')+'-suga',n=s,k=2;while(names.has(n))n=s+'-'+k++;names.add(n);out.push({n:n+'.'+o.xf,b})}
-  if(out.length===1)await saveFile(out[0].b,out[0].n);else{$('xm').textContent='Packing the zip';await saveFile(await zip(out),'suga-photos.zip')}$('xm').textContent=out.length===1?'Saved.':`Saved ${out.length} photos in one zip.`}catch(e){$('xm').textContent=e.message||'Export failed.'}
+ try{await document.fonts?.ready;for(const[i,p]of list.entries()){$('xm').textContent=`Developing ${i+1} of ${list.length}`;await new Promise(r=>setTimeout(r,20));const c=await develop(p,+o.xs);mark(c,o.xt.trim(),o.xp);const b=await toFile(c,o.xf,o.xq/100);c.width=1;let s=p.name.replace(/\.[^.]+$/,'')+'-suga',n=s,k=2;while(names.has(n))n=s+'-'+k++;names.add(n);if(app){await toGallery(b,n+'.'+o.xf);out.push(0)}else out.push({n:n+'.'+o.xf,b})}
+  if(app){$('xm').textContent=`Saved ${out.length} to your gallery, in the Suga album.`;throw null}
+  if(out.length===1)await saveFile(out[0].b,out[0].n);else{$('xm').textContent='Packing the zip';await saveFile(await zip(out),'suga-photos.zip')}$('xm').textContent=out.length===1?'Saved.':`Saved ${out.length} photos in one zip.`}catch(e){if(e)$('xm').textContent=e.message||'Export failed.'}
  busy=false;$('xgo').disabled=false;draw()});
 
 /* ---------- ID print sheet ---------- */
@@ -266,7 +271,11 @@ function idDraw(){$('counts').innerHTML=SIZES.map((s,i)=>`<div><span>${s[0]}</sp
 $('idb').addEventListener('click',async()=>{if(!cur)return;say('Preparing the photo',0);try{idc=await develop(cur,2400);say('',1);idDraw();$('pd').showModal()}catch(e){say('This photo could not be prepared.')}draw()});
 $('packs').addEventListener('click',e=>{const p=PACKS[e.target.dataset.p];if(p){$('ps').value=p[1];cnt=[...p[2]];idDraw()}});$('counts').addEventListener('click',e=>{const d=e.target.dataset;if(d.d){cnt[d.i]=clamp(cnt[d.i]+ +d.d,0,99);const l=e.target.getAttribute('aria-label');idDraw();$('counts').querySelector(`[aria-label="${l}"]`).focus()}});
 $('ps').addEventListener('change',idDraw);$('pl').addEventListener('change',idDraw);
-$('pgo').addEventListener('click',async()=>{if(!cnt.some(Boolean)){$('pm').textContent='Add at least one picture.';return}$('pgo').disabled=true;try{const c=document.createElement('canvas');sheet(c,300);await saveFile(await toFile(c,'jpg',.95),cur.name.replace(/\.[^.]+$/,'')+'-id-sheet.jpg');$('pm').textContent='Sheet saved.'}catch(e){$('pm').textContent=e.message}$('pgo').disabled=false});
+$('pgo').addEventListener('click',async()=>{if(!cnt.some(Boolean)){$('pm').textContent='Add at least one picture.';return}$('pgo').disabled=true;try{const c=document.createElement('canvas');sheet(c,300);await saveFile(await toFile(c,'jpg',.95),cur.name.replace(/\.[^.]+$/,'')+'-id-sheet.jpg');$('pm').textContent=app?'Sheet saved to your gallery, in the Suga album.':'Sheet saved.'}catch(e){$('pm').textContent=e.message}$('pgo').disabled=false});
+
+/* ---------- Android: photos shared from the gallery, and the back button ---------- */
+window.sugaShared=async()=>{const l=JSON.parse(app?.shared()||'[]'),fs=[];for(const s of l)try{const b=await(await fetch(s.u)).blob();fs.push(new File([b],s.n,{type:b.type||'image/jpeg'}))}catch(e){}if(fs.length)addFiles(fs)};
+window.sugaBack=()=>{const d=document.querySelector('dialog[open]');if(d){d.close();return true}if(tab!=='edit'){setTab('edit');return true}return false};
 
 /* ---------- keys ---------- */
 addEventListener('keydown',e=>{if(document.querySelector('dialog[open]')||e.target.matches?.('input:not([type=range]),select'))return;const k=e.key.toLowerCase();
@@ -279,5 +288,5 @@ addEventListener('keydown',e=>{if(document.querySelector('dialog[open]')||e.targ
  await openDB;const[ps,es,mt]=await Promise.all([all('photos'),all('edits'),all('meta')]);looks=mt.find(m=>m.id==='looks')?.v||[];const ed=new Map(es.map(e=>[e.id,e]));
  let miss=0;for(const p of ps.sort((a,b)=>a.n-b.n)){const e=ed.get(p.id);try{await addPhoto(p.blob,{id:p.id,name:p.name,n:p.n,e:e?.e,stars:e?.stars});film()}catch(x){miss++}}
  if(!photos.length&&!ps.length){const p=await addPhoto(await sample(),{id:'sample',name:'sample.jpg',n:0,sample:true});Object.assign(p.e,{ex:.2,hi:-28,sh:30,vib:18,temp:8,cla:12});p.hist=[JSON.stringify(p.e)];thumb(p);say('This is a sample. Add your own photos to begin.',8000)}
- if(miss)say(`${miss} saved photos could not be opened.`);if(photos.length)open(photos[0])})();
+ if(miss)say(`${miss} saved photos could not be opened.`);if(photos.length)open(photos[0]);if(app)window.sugaShared()})();
 }
